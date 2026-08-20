@@ -15,4 +15,4 @@ Live: https://tubaali.github.io/stay-local-jp/
 
 ## Status
 
-Idea/brainstorm stage. Next step: 5-property concierge pilot in Kyoto (printed QR → payment links, manual fulfillment) to measure real scan and purchase rates before building software.
+Idea/brainstorm stage. The deck is currently customized for a pilot at [T9 HAKODATE](https://t9-hakodate.jp/) (5-room boutique stay in a 1920 landmark, Hakodate) — concierge pilot (printed QR → payment links, manual fulfillment) to measure real scan and purchase rates before building software. Concept covers everything in the room: shelf goods plus pillows, furniture, tableware.
