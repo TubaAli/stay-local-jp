@@ -27,7 +27,8 @@
   .deck{position:relative;height:100vh;height:100dvh;width:100vw}
   .slide{
     position:absolute;inset:0;
-    display:flex;flex-direction:column;justify-content:center;
+    display:flex;flex-direction:column;
+    overflow-y:auto;
     padding:clamp(2rem,6vw,5.5rem);
     padding-bottom:clamp(3.5rem,8vh,5.5rem);
     opacity:0;visibility:hidden;transform:translateX(24px);
@@ -37,7 +38,8 @@
   @media (prefers-reduced-motion: reduce){
     .slide{transition:none;transform:none}
   }
-  .inner{max-width:1080px;width:100%;margin:0 auto;position:relative;z-index:2}
+  /* auto vertical margins center when there's room, allow scroll when there isn't */
+  .inner{max-width:1080px;width:100%;margin:auto;position:relative;z-index:2}
 
   /* vertical kanji watermark — one character names each slide's theme */
   .kanji{
@@ -263,7 +265,75 @@
     </div>
   </section>
 
-  <!-- 4 · FOR HOSTS -->
+  <!-- 4 · THE PLATFORM -->
+  <section class="slide">
+    <div class="kanji" aria-hidden="true">結</div>
+    <div class="inner">
+      <p class="eyebrow"><span class="en">The platform</span><span class="ja">プラットフォーム</span></p>
+      <h2>
+        <span class="en">We match you — then make it business-ready.</span>
+        <span class="ja">出会わせて、すぐ商売になるかたちに。</span>
+      </h2>
+      <div class="cards three">
+        <div class="card">
+          <h3><span class="en">Matchmaking, curated</span><span class="ja">縁結びは、目利きで</span></h3>
+          <p><span class="en">Stays and makers find each other through us — paired by style, story, and neighborhood, not cold calls. Each side sees a shortlist that already fits.</span><span class="ja">宿と作り手の出会いは当方が仲介。飛び込み営業ではなく、作風・物語・土地の相性で組み合わせ、最初から「合う」候補だけをご提案します。</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="en">Product photos, managed</span><span class="ja">商品写真も、丸ごと管理</span></h3>
+          <p><span class="en">Professional photography, image libraries, and bilingual product pages — we produce and maintain them, so makers never touch a CMS.</span><span class="ja">プロによる撮影、画像の一元管理、日英の商品ページまで当方が制作・運用。作り手がシステムに触れる必要はありません。</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="en">Decor plans with local art</span><span class="ja">地元の作品で、部屋を演出</span></h3>
+          <p><span class="en">Room-by-room styling ideas built from local art and craft — your interior refresh and your product display become the same act.</span><span class="ja">地域のアートと工芸で組み立てる、部屋ごとのスタイリング提案。内装の刷新と商品の展示が、ひとつの行為になります。</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="en">Website &amp; paper catalog</span><span class="ja">ウェブと紙、両方の顔</span></h3>
+          <p><span class="en">A polished online storefront for reach — and a printed in-room catalog for the personal, take-your-time feel a screen can't give.</span><span class="ja">広く届く洗練されたオンラインストアと、客室でゆっくりめくれる紙のカタログ。画面では出せない、手ざわりのある一冊を。</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="en">Payments, built in</span><span class="ja">決済も、組み込み済み</span></h3>
+          <p><span class="en">One QR from card to checkout — credit cards, mobile wallets, multi-currency. We run the transaction, the receipts, and the monthly payouts.</span><span class="ja">QRひとつで決済まで完結 ― クレジットカード、モバイル決済、多通貨対応。取引・領収書・月次精算まで当方が担います。</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="en">One partner, end to end</span><span class="ja">窓口は、ひとつ</span></h3>
+          <p><span class="en">Matching, content, styling, catalog, checkout, payout — one platform carries the whole chain, so hosts host and makers make.</span><span class="ja">マッチングから制作、演出、カタログ、決済、精算まで一気通貫。宿は宿の仕事を、作り手はものづくりを続けるだけです。</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · STORYTELLING -->
+  <section class="slide">
+    <div class="kanji" aria-hidden="true">語</div>
+    <div class="inner">
+      <p class="eyebrow"><span class="en">Storytelling · art &amp; culture</span><span class="ja">物語 ― アートと文化の視点から</span></p>
+      <h2>
+        <span class="en">Not a shop in a room. A small gallery you sleep in.</span>
+        <span class="ja">客室の売店ではなく、泊まれる小さなギャラリー。</span>
+      </h2>
+      <div class="cards three">
+        <div class="card">
+          <h3><span class="en">Rooms as exhibitions</span><span class="ja">客室は、展覧会</span></h3>
+          <p><span class="en">Every piece is shown with its maker's name, face, and story — and rotates with the seasons, like a gallery's program. Repeat guests find a new room.</span><span class="ja">すべての品に作り手の名前・顔・物語を添え、ギャラリーの企画展のように季節ごとに入れ替え。再訪の客は、新しい部屋に出会います。</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="en">Listings that read like culture</span><span class="ja">掲載ページが、文化を語る</span></h3>
+          <p><span class="en">We rewrite the room's narrative — photos, art notes, the neighborhood's craft history — so the listing sells a cultural experience, not just a bed. Story is what premium rates are made of.</span><span class="ja">写真、作品解説、土地の工芸史まで含めて客室の物語を書き直します。掲載ページが売るのは寝床ではなく文化体験 ― 物語こそが、客室単価を上げる力です。</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="en">Guests become collectors</span><span class="ja">宿泊客が、蒐集家になる</span></h3>
+          <p><span class="en">A guest who leaves with a work and its story retells it at every dinner table — and every retelling points back to the maker, the stay, and the town.</span><span class="ja">作品とその物語を持ち帰った客は、食卓のたびにそれを語ります。語られるたびに、作り手と宿と町の名が、世界のどこかで生き続けます。</span></p>
+        </div>
+      </div>
+      <p class="note">
+        <span class="en">Omotenashi never sells. It introduces — and the introduction is what guests remember.</span>
+        <span class="ja">おもてなしは売り込みません。ただ「ご紹介」する ― その出会いこそが、旅の記憶になります。</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 6 · FOR HOSTS -->
   <section class="slide">
     <div class="kanji" aria-hidden="true">宿</div>
     <div class="inner">
@@ -293,7 +363,7 @@
     </div>
   </section>
 
-  <!-- 5 · FOR MAKERS -->
+  <!-- 7 · FOR MAKERS -->
   <section class="slide">
     <div class="kanji" aria-hidden="true">匠</div>
     <div class="inner">
@@ -323,7 +393,7 @@
     </div>
   </section>
 
-  <!-- 6 · PILOT CTA -->
+  <!-- 8 · PILOT CTA -->
   <section class="slide">
     <div class="kanji" aria-hidden="true">函</div>
     <div class="inner">
@@ -363,7 +433,7 @@
     <span class="swipehint"><span class="en">Swipe to navigate</span><span class="ja">スワイプで移動</span></span>
   </div>
   <button class="langbtn" id="langbtn"><span class="en">日本語へ</span><span class="ja">English</span></button>
-  <div class="count" id="count">1 / 6</div>
+  <div class="count" id="count">1 / 8</div>
 </div>
 
 <script>
