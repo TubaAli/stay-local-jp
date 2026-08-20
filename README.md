@@ -12,7 +12,6 @@ Live: https://tubaali.github.io/stay-local-jp/
 ## Files
 
 - `index.html` — the deck (standalone, no build step, single file)
-- `pitch-deck.html` — same content, headless version used for the Claude artifact
 
 ## Status
 
