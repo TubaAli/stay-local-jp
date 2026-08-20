@@ -24,11 +24,12 @@
     font-size:16px;
     overflow:hidden;
   }
-  .deck{position:relative;height:100vh;width:100vw}
+  .deck{position:relative;height:100vh;height:100dvh;width:100vw}
   .slide{
     position:absolute;inset:0;
     display:flex;flex-direction:column;justify-content:center;
     padding:clamp(2rem,6vw,5.5rem);
+    padding-bottom:clamp(3.5rem,8vh,5.5rem);
     opacity:0;visibility:hidden;transform:translateX(24px);
     transition:opacity .45s ease,transform .45s ease,visibility .45s;
   }
@@ -90,6 +91,27 @@
   .cards.three{grid-template-columns:repeat(3,1fr)}
   .cards.four{grid-template-columns:repeat(2,1fr)}
   @media (max-width:760px){.cards.three,.cards.four{grid-template-columns:1fr}.kanji{display:none}}
+
+  /* phone layout: slides scroll vertically, swipe navigates */
+  @media (max-width:760px){
+    .slide{
+      justify-content:flex-start;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:1.8rem 1.3rem 7rem;
+    }
+    .stats{gap:1.3rem;margin:1.6rem 0 1.4rem}
+    .cards{gap:.8rem;margin-top:1.4rem}
+    .card{padding:1.1rem 1.1rem 1.2rem}
+    .pilot-facts{gap:1.3rem;margin:1.5rem 0}
+    .cta-line{display:block;padding:.8rem 1rem;font-size:.95rem}
+    .navbtns{bottom:3.4rem;right:.8rem}
+    .navbtns button{width:2.9rem;height:2.9rem}
+    .hud{padding:.6rem 1rem}
+    .hud .keys .kbdhint{display:none}
+    .hud .keys .swipehint{display:inline}
+  }
+  .hud .keys .swipehint{display:none}
   .card{
     background:var(--panel);border:1px solid var(--panel-edge);
     padding:1.3rem 1.35rem 1.4rem;position:relative;
@@ -336,8 +358,9 @@
 
 <div class="hud">
   <div class="keys">
-    <span><kbd>←</kbd> <kbd>→</kbd> <span class="en">navigate</span><span class="ja">スライド移動</span></span>
-    <span><kbd>L</kbd> <span class="en">日本語</span><span class="ja">English</span></span>
+    <span class="kbdhint"><kbd>←</kbd> <kbd>→</kbd> <span class="en">navigate</span><span class="ja">スライド移動</span></span>
+    <span class="kbdhint"><kbd>L</kbd> <span class="en">日本語</span><span class="ja">English</span></span>
+    <span class="swipehint"><span class="en">Swipe to navigate</span><span class="ja">スワイプで移動</span></span>
   </div>
   <button class="langbtn" id="langbtn"><span class="en">日本語へ</span><span class="ja">English</span></button>
   <div class="count" id="count">1 / 6</div>
@@ -350,6 +373,7 @@
   function show(n){
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    slides[i].scrollTop = 0;
     count.textContent = (i + 1) + ' / ' + slides.length;
   }
   function toggleLang(){
@@ -366,6 +390,18 @@
   document.getElementById('next').addEventListener('click', () => show(i + 1));
   document.getElementById('prev').addEventListener('click', () => show(i - 1));
   document.getElementById('langbtn').addEventListener('click', toggleLang);
+
+  // swipe navigation for touch screens; ignores mostly-vertical drags (in-slide scrolling)
+  let tx = 0, ty = 0;
+  const deck = document.getElementById('deck');
+  deck.addEventListener('touchstart', e => {
+    tx = e.changedTouches[0].clientX; ty = e.changedTouches[0].clientY;
+  }, {passive: true});
+  deck.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) show(dx < 0 ? i + 1 : i - 1);
+  }, {passive: true});
 </script>
 
 </html>
