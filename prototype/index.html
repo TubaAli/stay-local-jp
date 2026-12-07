@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stay Local Room</title>
+<meta name="description" content="Prototype: look around a guest room in 3D, tap the things in it, and read each maker's story.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  :root{
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781; --hairline:#e1e0d9;
+    --blue:#2a78d6; --green:#1baf7a; --amber:#eda100; --deep-green:#008300; --orange:#e8603c; --red:#d43a2f;
+    --stage:#efeee9; --shadow:0 8px 28px rgba(11,11,11,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c9c8c2; --muted:#94928b; --hairline:#2d2c29;
+      --stage:#121211; --shadow:0 8px 28px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c9c8c2; --muted:#94928b; --hairline:#2d2c29;
+    --stage:#121211; --shadow:0 8px 28px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--page); color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  #stage{position:fixed;inset:0;touch-action:none}
+  #stage canvas{display:block;width:100%;height:100%}
+
+  /* hotspots */
+  #dots{position:fixed;inset:0;pointer-events:none;z-index:5}
+  .dot{
+    position:absolute;left:0;top:0;pointer-events:auto;
+    width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+    border:2px solid #fff;background:var(--blue);color:#fff;
+    font-size:13px;font-weight:700;display:grid;place-items:center;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+    opacity:0;transition:opacity .4s, background .2s, transform .2s;
+  }
+  .dot.on{opacity:1}
+  .dot:hover,.dot.active{background:var(--orange)}
+  .dot .tip{
+    position:absolute;left:50%;bottom:36px;transform:translateX(-50%);
+    background:var(--surface);color:var(--ink);border:1px solid var(--hairline);
+    padding:4px 9px;border-radius:6px;font-size:12px;font-weight:500;white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .15s;box-shadow:var(--shadow);
+  }
+  .dot:hover .tip,.dot:focus-visible .tip{opacity:1}
+
+  /* top bar */
+  #ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+  #ui > *{pointer-events:auto}
+  .bar{
+    position:absolute;top:max(12px, env(safe-area-inset-top));left:16px;right:16px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;pointer-events:none;
+  }
+  .bar > *{pointer-events:auto}
+  .brand{
+    background:var(--surface);border:1px solid var(--hairline);border-radius:10px;
+    padding:8px 12px;box-shadow:var(--shadow);margin-right:auto;
+  }
+  .brand b{font-size:15px;letter-spacing:.02em}
+  .brand span{display:block;font-size:12px;color:var(--muted)}
+  .btn{
+    background:var(--surface);border:1px solid var(--hairline);border-radius:10px;
+    padding:9px 13px;font-size:14px;font-weight:500;box-shadow:var(--shadow);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{border-color:var(--muted)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--ink);color:var(--page);border-color:var(--ink)}
+  .badge{background:var(--orange);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}
+
+  /* hint */
+  #hint{
+    position:absolute;left:50%;bottom:max(18px, env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--hairline);border-radius:999px;
+    padding:9px 16px;font-size:13px;color:var(--ink-2);box-shadow:var(--shadow);
+    white-space:nowrap;transition:opacity .4s;
+  }
+  #scanlabel{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:700;
+    background:var(--surface);padding:8px 14px;border-radius:8px;border:1px solid var(--hairline);
+    transition:opacity .5s;
+  }
+
+  /* side panel */
+  #panel{
+    position:absolute;top:84px;right:16px;bottom:16px;width:min(380px, calc(100vw - 32px));
+    background:var(--surface);border:1px solid var(--hairline);border-radius:14px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;overflow:hidden;
+    transform:translateX(calc(100% + 24px));transition:transform .35s ease;
+  }
+  #panel.open{transform:none}
+  .phead{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 10px}
+  .phead h2{font-size:20px;line-height:1.3;font-weight:700}
+  .phead .ja{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+  .x{margin-left:auto;border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);padding:2px 6px}
+  .pbody{padding:0 18px 18px;overflow-y:auto;flex:1}
+  .chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:2px 8px;margin-bottom:12px}
+  .maker{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--hairline);border-radius:10px;margin-bottom:14px}
+  .avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+  .maker b{display:block;font-size:14px}
+  .maker span{font-size:13px;color:var(--ink-2)}
+  .story{font-size:15px;line-height:1.7;color:var(--ink);margin-bottom:14px}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-bottom:16px}
+  .facts dt{color:var(--muted)}
+  .facts dd{color:var(--ink-2)}
+  .price{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+  .price b{font-size:24px;font-variant-numeric:tabular-nums}
+  .price span{font-size:12px;color:var(--muted)}
+  .ships{font-size:12px;color:var(--ink-2);margin-bottom:14px}
+  .wide{width:100%;justify-content:center;padding:12px}
+  .list{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .list button{
+    width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border:1px solid var(--hairline);border-radius:10px;background:transparent;
+  }
+  .list button:hover{border-color:var(--muted)}
+  .num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+  .list small{display:block;color:var(--muted);font-size:12px}
+  .list .r{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-2)}
+  .total{display:flex;justify-content:space-between;font-weight:700;padding:14px 2px 6px;border-top:1px solid var(--hairline);margin-top:10px}
+  .note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+  #toast{
+    position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--ink);color:var(--page);
+    padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;
+  }
+  #file{display:none}
+  .short{display:none}
+
+  @media (max-width:720px){
+    .bar{left:10px;right:10px;gap:6px}
+    .brand{width:100%;margin-right:0;display:flex;align-items:baseline;gap:8px}
+    .brand span{display:inline}
+    .btn{padding:8px 10px;font-size:13px}
+    #panel{
+      top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:62vh;
+      transform:translateY(calc(100% + 24px));
+    }
+    #hint{font-size:12px;bottom:14px}
+    .long{display:none}
+    .short{display:inline}
+  }
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="stage" aria-label="3D view of a guest room"></div>
+<div id="dots"></div>
+
+<div id="ui">
+  <div class="bar">
+    <div class="brand"><b>Stay Local</b> <span>Room 203 · demo room</span></div>
+    <button class="btn" id="btn-items"><span class="long">Items in this room</span><span class="short">Items</span></button>
+    <button class="btn" id="btn-cart"><span class="long">Ship-home list</span><span class="short">My list</span> <span class="badge" id="cart-count">0</span></button>
+    <button class="btn" id="btn-ar" title="Checking AR support">AR</button>
+    <button class="btn" id="btn-vr" title="Checking VR support">VR</button>
+    <button class="btn" id="btn-scan">Load a room scan</button>
+    <input type="file" id="file" accept=".glb,model/gltf-binary">
+  </div>
+  <div id="scanlabel">Loading demo room</div>
+  <div id="hint" style="opacity:0">Drag to look around · Tap a blue dot to see its story</div>
+  <div id="toast"></div>
+  <aside id="panel" aria-live="polite">
+    <div class="phead"><div id="ptitle"></div><button class="x" id="pclose" aria-label="Close">×</button></div>
+    <div class="pbody" id="pbody"></div>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/* ------------------------------------------------------------------
+   Demo data. Every item and maker below is a made-up sample.
+------------------------------------------------------------------ */
+const ITEMS = [
+  { id:'scroll', name:'Hakodate Bay at Dusk', ja:'函館湾の夕暮れ（掛け軸）', color:'#2a78d6',
+    maker:'Sample artist', craft:'Ink painter', place:'Motomachi, Hakodate', km:0.8,
+    story:'Painted from the slope above the harbor on winter evenings. The blue is a mineral pigment the artist grinds by hand, so no two scrolls match.',
+    material:'Ink and mineral pigment on washi, silk mount', time:'About 3 weeks', price:48000,
+    ships:'Ships worldwide, rolled in a paulownia box.' },
+  { id:'teaset', name:'Stoneware tea set', ja:'灰釉の茶器セット', color:'#8a6a4a',
+    maker:'Sample potter', craft:'Wood-fired pottery', place:'Nanae, near Hakodate', km:14,
+    story:'Glazed with ash from the potter’s own wood kiln. The fire decides the final color, so every cup comes out a little different.',
+    material:'Local clay, wood-ash glaze', time:'6 weeks including two firings', price:16500,
+    ships:'Ships worldwide, packed by the maker.' },
+  { id:'table', name:'Low table (chabudai)', ja:'ちゃぶ台', color:'#1baf7a',
+    maker:'Sample woodworker', craft:'Furniture', place:'Hokuto, Hokkaido', km:17,
+    story:'Made from Hokkaido oak and joined without nails. The legs fold flat, so the table ships in one box.',
+    material:'Hokkaido oak, plant oil finish', time:'About 10 days', price:68000,
+    ships:'Ships worldwide as one flat box.' },
+  { id:'sweets', name:'Seasonal sweets', ja:'季節の和菓子', color:'#e8603c',
+    maker:'Sample confectioner', craft:'Wagashi', place:'Jujigai, Hakodate', km:1.1,
+    story:'Shaped by hand each morning from sweet bean paste. The design changes with the season, so the next guest gets a different set.',
+    material:'Azuki beans, rice flour, sugar', time:'Made the same morning', price:2400,
+    ships:'Fresh food: delivery in Japan only. Visit the shop to buy more.' },
+  { id:'sake', name:'Junmai sake, 720 ml', ja:'純米酒 720ml', color:'#008300',
+    maker:'Sample brewery', craft:'Sake brewing', place:'Southern Hokkaido', km:22,
+    story:'Brewed in the cold months from Hokkaido rice and local spring water. Each season’s batch tastes a little different.',
+    material:'Hokkaido rice, water, koji', time:'About 2 months to brew', price:3800,
+    ships:'The brewery ships it, only to countries that allow alcohol by post.' },
+  { id:'zabuton', name:'Indigo floor cushion', ja:'藍染めの座布団', color:'#1f3556',
+    maker:'Sample dyer', craft:'Indigo dyeing', place:'Hakodate', km:2.3,
+    story:'The cotton cover is dipped in an indigo vat about twenty times. Each dip makes the blue a little deeper.',
+    material:'Cotton, natural indigo, cotton filling', time:'About 2 weeks', price:9800,
+    ships:'Ships worldwide.' },
+  { id:'futon', name:'Futon with cotton sheets', ja:'布団と綿のシーツ', color:'#52514e',
+    maker:'Sample bedding shop', craft:'Futon making', place:'Hakodate', km:1.6,
+    story:'A family workshop that has made and refilled futons by hand for three generations. A new set of the same sheets can ship to your home.',
+    material:'Cotton filling, cotton sheets', time:'2 days per futon', price:54000,
+    ships:'Ships worldwide in a large box.' },
+  { id:'pillow', name:'Buckwheat hull pillow', ja:'そば殻枕', color:'#eda100',
+    maker:'Sample bedding shop', craft:'Pillow making', place:'Hakodate', km:1.6,
+    story:'Filled with hulls from Hokkaido buckwheat. Open the side zip to add or take out hulls and set your own height.',
+    material:'Buckwheat hulls, linen cover', time:'1 day', price:7200,
+    ships:'Ships worldwide. Some countries inspect plant material at customs.' },
+  { id:'lamp', name:'Washi paper lamp', ja:'和紙の行灯', color:'#d43a2f',
+    maker:'Sample paper maker', craft:'Handmade washi', place:'Southern Hokkaido', km:30,
+    story:'The paper is made sheet by sheet from mulberry fiber, then stretched over a cedar frame. It softens the light the way a shoji screen does.',
+    material:'Kozo washi, cedar', time:'About 1 week', price:22000,
+    ships:'Ships worldwide.' },
+];
+const byId = Object.fromEntries(ITEMS.map((it, i) => [it.id, {...it, n:i+1}]));
+const yen = v => '¥' + v.toLocaleString('en-US');
+
+/* ------------------------------------------------------------------ renderer */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+renderer.xr.enabled = true;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+function stageColor(){ return getComputedStyle(document.documentElement).getPropertyValue('--stage').trim() || '#efeee9'; }
+scene.background = new THREE.Color(stageColor());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (!renderer.xr.isPresenting) scene.background = new THREE.Color(stageColor());
+});
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.03, 60);
+camera.position.set(-1.5, 1.95, 4.4);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.55, 0);
+controls.enableDamping = true;
+controls.minDistance = 0.7;
+controls.maxDistance = 7.5;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.update();
+
+/* ------------------------------------------------------------------ lights */
+scene.add(new THREE.HemisphereLight(0xfff6e8, 0x8a7a62, 0.55));
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+sun.position.set(7, 4.2, 1.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -3.2; sun.shadow.camera.right = 3.2;
+sun.shadow.camera.top = 3.2; sun.shadow.camera.bottom = -3.2;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun);
+
+/* ------------------------------------------------------------------ scan reveal clipping */
+const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), -0.05);
+function mat(opts){ return new THREE.MeshStandardMaterial({ roughness:0.75, ...opts, clippingPlanes:[clip], clipShadows:true }); }
+
+/* ------------------------------------------------------------------ canvas textures */
+function canvasTex(w, h, draw, repeat){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  if (repeat){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+function rand(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function noise(g, w, h, alpha, seed, size=2){
+  const r = rand(seed);
+  for (let i = 0; i < w * h / 18; i++){
+    g.fillStyle = r() > .5 ? `rgba(255,255,255,${alpha*r()})` : `rgba(0,0,0,${alpha*r()})`;
+    g.fillRect(r()*w, r()*h, size, size);
+  }
+}
+
+const PX = 400; // pixels per meter for the floor
+const tatamiTex = canvasTex(4.5*PX, 3.6*PX, (g, w, h) => {
+  const mats = [[0,0,1.8,.9],[1.8,0,1.8,.9],[0,.9,1.8,.9],[1.8,.9,1.8,.9],[3.6,0,.9,1.8],
+                [0,1.8,.9,1.8],[.9,1.8,1.8,.9],[2.7,1.8,1.8,.9],[.9,2.7,1.8,.9],[2.7,2.7,1.8,.9]];
+  const r = rand(7);
+  for (const [x, z, mw, md] of mats){
+    const X = x*PX, Y = z*PX, W = mw*PX, H = md*PX, horiz = mw > md;
+    g.fillStyle = '#c4bb86'; g.fillRect(X, Y, W, H);
+    // rush weave lines run along the short side of the mat
+    for (let k = 0; k < (horiz ? W : H); k += 5){
+      g.fillStyle = `rgba(${90+r()*40},${85+r()*35},${40+r()*20},${.10 + r()*.12})`;
+      if (horiz) g.fillRect(X+k, Y, 2, H); else g.fillRect(X, Y+k, W, 2);
+    }
+    // cloth border (heri) along the long edges
+    g.fillStyle = '#2a2f3b';
+    const b = 0.034*PX;
+    if (horiz){ g.fillRect(X, Y, W, b); g.fillRect(X, Y+H-b, W, b); }
+    else { g.fillRect(X, Y, b, H); g.fillRect(X+W-b, Y, b, H); }
+    g.strokeStyle = 'rgba(60,50,20,.45)'; g.lineWidth = 2; g.strokeRect(X+1, Y+1, W-2, H-2);
+  }
+  noise(g, w, h, .05, 11);
+});
+
+const plasterTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#d3c3a1'; g.fillRect(0,0,w,h); noise(g,w,h,.07,3,3); }, [3,2]);
+
+function shojiDraw(g, w, h, panels){
+  g.fillStyle = '#f3eee2'; g.fillRect(0,0,w,h); noise(g,w,h,.03,5);
+  const wood = '#a8835a', pw = w / panels;
+  g.fillStyle = '#9c7a52'; g.fillRect(0, h*0.86, w, h*0.14); // kick panel
+  g.fillStyle = wood;
+  for (let p = 0; p < panels; p++){
+    const x0 = p*pw;
+    g.fillRect(x0, 0, 10, h); g.fillRect(x0+pw-10, 0, 10, h);
+    for (let i = 1; i < 3; i++) g.fillRect(x0 + pw*i/3 - 2, 0, 4, h*0.86);
+    for (let j = 1; j < 7; j++) g.fillRect(x0, h*0.86*j/7 - 2, pw, 4);
+  }
+  g.fillRect(0,0,w,12); g.fillRect(0,h*0.86-6,w,8);
+}
+const shojiTex = canvasTex(1440, 960, (g,w,h) => shojiDraw(g,w,h,4));
+
+function fusumaDraw(g, w, h, panels){
+  g.fillStyle = '#e6d9bb'; g.fillRect(0,0,w,h);
+  const r = rand(21);
+  for (let i = 0; i < 90; i++){ // faint gold flecks
+    g.fillStyle = `rgba(190,150,70,${.08+r()*.12})`;
+    g.beginPath(); g.ellipse(r()*w, r()*h, 4+r()*30, 2+r()*8, r()*3, 0, 7); g.fill();
+  }
+  noise(g,w,h,.03,9);
+  const pw = w / panels;
+  g.fillStyle = '#2b2420';
+  for (let p = 0; p < panels; p++){
+    g.fillRect(p*pw, 0, 7, h); g.fillRect(p*pw+pw-7, 0, 7, h);
+    const hx = (p % 2 ? p*pw + 40 : p*pw + pw - 40);
+    g.beginPath(); g.arc(hx, h*0.5, 13, 0, 7); g.fill();
+    g.fillStyle = '#7b6a55'; g.beginPath(); g.arc(hx, h*0.5, 8, 0, 7); g.fill(); g.fillStyle = '#2b2420';
+  }
+  g.fillRect(0,0,w,8); g.fillRect(0,h-8,w,8);
+}
+const fusumaBackTex = canvasTex(1240, 960, (g,w,h) => fusumaDraw(g,w,h,4));
+const fusumaFrontTex = canvasTex(1800, 960, (g,w,h) => fusumaDraw(g,w,h,4));
+
+const ceilTex = canvasTex(1024, 820, (g,w,h) => {
+  g.fillStyle = '#bf9b6f'; g.fillRect(0,0,w,h);
+  const r = rand(4);
+  for (let x = 0; x < w; x += 46){
+    g.fillStyle = `rgba(110,70,30,${.08 + r()*.1})`; g.fillRect(x, 0, 46, h);
+    g.fillStyle = 'rgba(70,45,20,.5)'; g.fillRect(x, 0, 2, h);
+    for (let k = 0; k < 6; k++){ g.strokeStyle = 'rgba(90,55,25,.15)'; g.beginPath(); g.moveTo(x+5+r()*36, 0); g.bezierCurveTo(x+r()*46, h*.3, x+r()*46, h*.7, x+5+r()*36, h); g.stroke(); }
+  }
+});
+
+const scrollTex = canvasTex(600, 1360, (g, w, h) => {
+  g.fillStyle = '#4a4536'; g.fillRect(0,0,w,h);           // silk mount
+  g.fillStyle = '#6b5f45'; g.fillRect(36, 150, w-72, h-330); // inner band
+  const X = 60, Y = 190, W = w-120, H = h-410;              // painting
+  const sky = g.createLinearGradient(0, Y, 0, Y+H);
+  sky.addColorStop(0, '#e9dfc8'); sky.addColorStop(.45, '#efe2c4'); sky.addColorStop(.62, '#e3c9a0'); sky.addColorStop(1, '#ece2cc');
+  g.fillStyle = sky; g.fillRect(X, Y, W, H);
+  g.fillStyle = 'rgba(232,120,70,.35)'; g.beginPath(); g.arc(X+W*0.7, Y+H*0.36, 26, 0, 7); g.fill(); // sun
+  // mountain (Mt Hakodate silhouette, ink wash)
+  const m = g.createLinearGradient(0, Y+H*.3, 0, Y+H*.62);
+  m.addColorStop(0, 'rgba(40,40,45,.85)'); m.addColorStop(1, 'rgba(60,60,70,.35)');
+  g.fillStyle = m; g.beginPath(); g.moveTo(X, Y+H*.6);
+  g.bezierCurveTo(X+W*.15, Y+H*.5, X+W*.3, Y+H*.34, X+W*.45, Y+H*.33);
+  g.bezierCurveTo(X+W*.6, Y+H*.33, X+W*.72, Y+H*.47, X+W, Y+H*.56);
+  g.lineTo(X+W, Y+H*.62); g.lineTo(X, Y+H*.62); g.fill();
+  // harbor water in mineral blue
+  const sea = g.createLinearGradient(0, Y+H*.6, 0, Y+H);
+  sea.addColorStop(0, 'rgba(42,90,150,.85)'); sea.addColorStop(1, 'rgba(42,90,150,.15)');
+  g.fillStyle = sea; g.fillRect(X, Y+H*.6, W, H*.4);
+  const r = rand(13);
+  for (let i = 0; i < 60; i++){ g.fillStyle = `rgba(255,${190+r()*50},120,${.5+r()*.5})`; g.fillRect(X+W*.05+r()*W*.9, Y+H*(.58+r()*.04), 3, 3); }
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2;
+  for (let i = 0; i < 9; i++){ const yy = Y+H*(.66+i*.035); g.beginPath(); g.moveTo(X+W*(.1+r()*.3), yy); g.lineTo(X+W*(.5+r()*.4), yy); g.stroke(); }
+  g.fillStyle = 'rgba(30,30,30,.8)'; g.beginPath(); g.moveTo(X+W*.3, Y+H*.8); g.lineTo(X+W*.42, Y+H*.8); g.lineTo(X+W*.39, Y+H*.815); g.lineTo(X+W*.33, Y+H*.815); g.fill(); // boat
+  g.fillStyle = '#c0392b'; g.fillRect(X+W-70, Y+H-90, 34, 34); g.fillStyle = '#f2e6cf'; g.fillRect(X+W-63, Y+H-83, 8, 20);
+  noise(g, w, h, .05, 17);
+});
+
+const kasuriTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#1f3556'; g.fillRect(0,0,w,h); noise(g,w,h,.12,23,2);
+  const r = rand(29);
+  for (let y = 0; y < h; y += 64) for (let x = (y/64)%2 ? 32 : 0; x < w; x += 64){
+    g.fillStyle = 'rgba(235,240,245,.85)';
+    for (let k = 0; k < 5; k++){ const j = (r()-.5)*3; g.fillRect(x+16+j, y+28+k*2-4, 32, 2); g.fillRect(x+30+k*2-4, y+14+j, 2, 32); }
+  }
+}, [2,2]);
+
+const quiltTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#c9d3dc'; g.fillRect(0,0,w,h);
+  g.strokeStyle = 'rgba(42,80,130,.35)'; g.lineWidth = 2;
+  for (let y = -32; y < h+32; y += 32) for (let x = -32; x < w+32; x += 56){ // asanoha-like stars
+    const ox = (y/32)%2 ? 28 : 0;
+    for (let a = 0; a < 6; a++){ g.beginPath(); g.moveTo(x+ox, y); g.lineTo(x+ox+Math.cos(a*Math.PI/3)*18, y+Math.sin(a*Math.PI/3)*18); g.stroke(); }
+  }
+  noise(g,w,h,.04,31);
+}, [2,3]);
+
+const washiTex = canvasTex(256, 384, (g, w, h) => {
+  g.fillStyle = '#f6ecd6'; g.fillRect(0,0,w,h); noise(g,w,h,.08,37,2);
+  g.strokeStyle = 'rgba(150,110,60,.25)';
+  const r = rand(41);
+  for (let i = 0; i < 40; i++){ g.beginPath(); const x = r()*w, y = r()*h; g.moveTo(x, y); g.quadraticCurveTo(x+r()*30-15, y+r()*30, x+r()*40-20, y+r()*50); g.stroke(); }
+});
+
+const labelTex = canvasTex(256, 128, (g, w, h) => {
+  g.fillStyle = '#f2ead8'; g.fillRect(0,0,w,h);
+  g.fillStyle = '#1a1a1a'; g.font = 'bold 56px serif'; g.textAlign = 'center'; g.fillText('函', w/2, 80);
+  g.fillStyle = '#c0392b'; g.fillRect(w-46, h-46, 24, 24);
+});
+
+/* ------------------------------------------------------------------ build the room */
+const room = new THREE.Group();
+scene.add(room);
+const RW = 4.5, RD = 3.6, RH = 2.4;
+const wood = () => mat({ color:0x7a5636, roughness:.55 });
+const darkWood = () => mat({ color:0x3b2a1d, roughness:.45 });
+
+function plane(w, h, material, pos, rot){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
+  m.position.set(...pos); if (rot) m.rotation.set(...rot);
+  m.receiveShadow = true; room.add(m); return m;
+}
+function box(w, h, d, material, pos, parent=room, rounded=0){
+  const geo = rounded ? new RoundedBoxGeometry(w, h, d, 3, rounded) : new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(...pos); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+
+// floor, ceiling, walls (one-sided, so walls between you and the room disappear)
+plane(RW, RD, mat({ map:tatamiTex, roughness:.9 }), [0,0,0], [-Math.PI/2,0,0]);
+plane(RW, RD, mat({ map:ceilTex, roughness:.7, emissive:0x6b4f33, emissiveMap:ceilTex, emissiveIntensity:.35 }), [0,RH,0], [Math.PI/2,0,0]);
+plane(1.4, RH, mat({ map:plasterTex }), [-RW/2+0.7, RH/2, -RD/2]);
+plane(3.1, RH, mat({ map:fusumaBackTex, roughness:.85 }), [0.7, RH/2, -RD/2]);
+plane(RD, RH, mat({ map:plasterTex }), [-RW/2, RH/2, 0], [0,Math.PI/2,0]);
+const shojiMat = mat({ map:shojiTex, emissive:0xfff4e0, emissiveMap:shojiTex, emissiveIntensity:.42, roughness:.9 });
+plane(RD, RH, shojiMat, [RW/2, RH/2, 0], [0,-Math.PI/2,0]);
+plane(RW, RH, mat({ map:fusumaFrontTex, roughness:.85 }), [0, RH/2, RD/2], [0,Math.PI,0]);
+
+// posts and lintels
+for (const [x, z] of [[-RW/2+.05,-RD/2+.05],[RW/2-.05,-RD/2+.05],[-RW/2+.05,RD/2-.05],[RW/2-.05,RD/2-.05],[-0.85,-RD/2+.05]])
+  box(.1, RH, .1, wood(), [x, RH/2, z]);
+box(RW, .08, .06, wood(), [0, 1.86, -RD/2+.03]);
+box(.06, .08, RD, wood(), [-RW/2+.03, 1.86, 0]);
+box(.06, .08, RD, wood(), [RW/2-.03, 1.86, 0]);
+
+// tokonoma (alcove) platform
+box(1.4, .12, .52, darkWood(), [-RW/2+.72, .06, -RD/2+.26]);
+
+/* clickable items */
+const itemGroups = {};
+function item(id){ const g = new THREE.Group(); g.userData.itemId = id; room.add(g); (itemGroups[id] ||= []).push(g); return g; }
+
+// 1 hanging scroll
+{
+  const g = item('scroll');
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(.52, 1.18), mat({ map:scrollTex, roughness:.85 }));
+  p.position.set(0, 0, 0); p.castShadow = true; g.add(p);
+  for (const y of [.6, -.6]){
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .6, 16), darkWood());
+    rod.rotation.z = Math.PI/2; rod.position.y = y; rod.castShadow = true; g.add(rod);
+  }
+  g.position.set(-RW/2+.72, 1.3, -RD/2+.03);
+}
+
+// 2 low table
+const TABLE_Y = .36;
+{
+  const g = item('table');
+  const oak = mat({ color:0x9c7447, roughness:.5 });
+  box(1.05, .045, .72, oak, [0, TABLE_Y - .0225, 0], g, .012);
+  box(.98, .05, .64, mat({ color:0x7d5a35, roughness:.6 }), [0, TABLE_Y - .07, 0], g);
+  for (const [x, z] of [[-.44,-.28],[.44,-.28],[-.44,.28],[.44,.28]]) box(.055, TABLE_Y - .05, .055, oak, [x, (TABLE_Y - .05)/2, z], g);
+  g.position.set(.05, 0, .12);
+}
+
+// 3 tea set (on the table)
+{
+  const g = item('teaset');
+  const glaze = mat({ color:0x6d6857, roughness:.35, metalness:.05 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(.07, 32, 20), glaze);
+  body.scale.y = .78; body.position.y = .055; body.castShadow = true; g.add(body);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .02, 24), glaze); lid.position.y = .108; g.add(lid);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.012, 12, 8), glaze); knob.position.y = .124; g.add(knob);
+  const spout = new THREE.Mesh(new THREE.CylinderGeometry(.008, .016, .08, 12), glaze);
+  spout.position.set(.085, .07, 0); spout.rotation.z = -1.0; g.add(spout);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .11, 10), mat({ color:0x3b2a1d }));
+  handle.position.set(-.02, .07, .075); handle.rotation.set(0, .6, 1.35); g.add(handle);
+  const cupProfile = [[0,0],[.028,0],[.032,.004],[.036,.05],[.037,.056],[.033,.056],[.031,.008],[0,.008]].map(([x,y]) => new THREE.Vector2(x,y));
+  const cupGeo = new THREE.LatheGeometry(cupProfile, 32);
+  for (const [x, z] of [[.15,.1],[.17,-.06]]){
+    const c = new THREE.Mesh(cupGeo, mat({ color:0x8b7a63, roughness:.4 })); c.position.set(x, 0, z); c.castShadow = true; g.add(c);
+    const tea = new THREE.Mesh(new THREE.CircleGeometry(.03, 24), mat({ color:0x9a9a3a, roughness:.2 }));
+    tea.rotation.x = -Math.PI/2; tea.position.set(x, .045, z); g.add(tea);
+  }
+  g.position.set(-.22, TABLE_Y, .14);
+}
+
+// 4 sweets plate
+{
+  const g = item('sweets');
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(.1, .09, .014, 40), mat({ color:0x4a1c16, roughness:.25 }));
+  plate.position.y = .007; plate.castShadow = true; g.add(plate);
+  for (const [x, z, c] of [[-.035,.02,0xf2a7b8],[.035,.025,0x9cc56a],[0,-.04,0xf4ead8]]){
+    const s = new THREE.Mesh(new THREE.SphereGeometry(.026, 20, 14), mat({ color:c, roughness:.65 }));
+    s.scale.y = .72; s.position.set(x, .03, z); s.castShadow = true; g.add(s);
+  }
+  g.position.set(.34, TABLE_Y, .34);
+}
+
+// 5 sake bottle and cup
+{
+  const g = item('sake');
+  const prof = [[0,0],[.042,0],[.044,.01],[.044,.17],[.03,.21],[.014,.235],[.014,.27],[.016,.275],[0,.275]].map(([x,y]) => new THREE.Vector2(x,y));
+  const bottle = new THREE.Mesh(new THREE.LatheGeometry(prof, 32), mat({ color:0x1d3a2a, roughness:.12, metalness:.1 }));
+  bottle.castShadow = true; g.add(bottle);
+  const label = new THREE.Mesh(new THREE.CylinderGeometry(.0445, .0445, .08, 32, 1, true), mat({ map:labelTex, roughness:.8 }));
+  label.position.y = .09; g.add(label);
+  const choko = new THREE.Mesh(new THREE.CylinderGeometry(.022, .016, .03, 20), mat({ color:0xf1ece2, roughness:.3 }));
+  choko.position.set(.08, .015, .03); choko.castShadow = true; g.add(choko);
+  g.position.set(.4, TABLE_Y, -.12);
+}
+
+// 6 floor cushions
+for (const [x, z, ry] of [[.05, .92, .05],[.05, -.62, -.04]]){
+  const g = item('zabuton');
+  box(.58, .085, .62, mat({ map:kasuriTex, roughness:.95 }), [0, .045, 0], g, .03);
+  g.position.set(x, 0, z); g.rotation.y = ry;
+}
+
+// 7 futon and 8 pillow, under the shoji
+{
+  const g = item('futon');
+  box(1.0, .1, 2.0, mat({ color:0xf4efe3, roughness:.95 }), [0, .05, 0], g, .04);
+  box(1.04, .075, 1.35, mat({ map:quiltTex, roughness:.95 }), [0, .125, .34], g, .035);
+  g.position.set(1.55, 0, .2);
+}
+{
+  const g = item('pillow');
+  box(.5, .11, .3, mat({ color:0xd9cdb2, roughness:.95 }), [0, .055, 0], g, .045);
+  g.position.set(1.55, .1, -.55);
+}
+
+// 9 paper lamp in the corner
+const lampLight = new THREE.PointLight(0xffc27a, 1.6, 4, 2);
+{
+  const g = item('lamp');
+  const cedar = mat({ color:0x5a3c24, roughness:.6 });
+  for (const [x, z] of [[-.15,-.15],[.15,-.15],[-.15,.15],[.15,.15]]) box(.025, .58, .025, cedar, [x, .29, z], g);
+  box(.33, .02, .33, cedar, [0, .14, 0], g); box(.33, .02, .33, cedar, [0, .58, 0], g);
+  const shade = new THREE.Mesh(new THREE.BoxGeometry(.29, .42, .29),
+    mat({ map:washiTex, color:0xfff1d6, emissive:0xffb45c, emissiveMap:washiTex, emissiveIntensity:1.6, roughness:.9 }));
+  shade.position.y = .36; g.add(shade);
+  lampLight.position.set(0, .36, 0); g.add(lampLight);
+  g.position.set(RW/2 - .32, 0, -RD/2 + .32);
+}
+
+/* ------------------------------------------------------------------ scan effect */
+const scanFx = new THREE.Group();
+{
+  const pts = [];
+  for (let x = -RW/2; x <= RW/2 + 1e-6; x += .15) for (let z = -RD/2; z <= RD/2 + 1e-6; z += .15) pts.push(x, 0, z);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  scanFx.add(new THREE.Points(geo, new THREE.PointsMaterial({ color:0x2a78d6, size:3, sizeAttenuation:false, transparent:true, opacity:.7 })));
+  const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-RW/2,0,-RD/2), new THREE.Vector3(RW/2,0,-RD/2), new THREE.Vector3(RW/2,0,RD/2), new THREE.Vector3(-RW/2,0,RD/2)]),
+    new THREE.LineBasicMaterial({ color:0x2a78d6 }));
+  scanFx.add(edge);
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshBasicMaterial({ color:0x2a78d6, transparent:true, opacity:.12, side:THREE.DoubleSide, depthWrite:false }));
+  sheet.rotation.x = -Math.PI/2; scanFx.add(sheet);
+}
+room.add(scanFx);
+
+/* ------------------------------------------------------------------ hotspots */
+const dotsEl = document.getElementById('dots');
+const anchors = {};
+for (const it of ITEMS){
+  const box3 = new THREE.Box3().setFromObject(itemGroups[it.id][0]);
+  const c = box3.getCenter(new THREE.Vector3());
+  anchors[it.id] = new THREE.Vector3(c.x, box3.max.y + .1, c.z);
+  const d = document.createElement('button');
+  d.className = 'dot'; d.textContent = byId[it.id].n;
+  d.setAttribute('aria-label', it.name);
+  d.innerHTML = `${byId[it.id].n}<span class="tip">${it.name}</span>`;
+  d.addEventListener('click', e => { e.stopPropagation(); select(it.id, { fly:true }); });
+  dotsEl.appendChild(d); anchors[it.id].el = d;
+}
+const v3 = new THREE.Vector3();
+function placeDots(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const show = !renderer.xr.isPresenting && room.visible && introDone;
+  for (const id in anchors){
+    const a = anchors[id], el = a.el;
+    v3.copy(a).applyMatrix4(room.matrixWorld).project(camera);
+    const inView = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+    el.classList.toggle('on', show && inView);
+    el.style.visibility = show && inView ? 'visible' : 'hidden';
+    el.style.transform = `translate(${(v3.x*.5+.5)*w}px, ${(-v3.y*.5+.5)*h}px)`;
+  }
+}
+
+/* ------------------------------------------------------------------ selection */
+let selected = null;
+const saved = new Map();
+function highlight(id, on){
+  (itemGroups[id] || []).forEach(g => g.traverse(o => {
+    if (!o.isMesh) return;
+    if (on){
+      if (!saved.has(o)) saved.set(o, { e:o.material.emissive.clone(), i:o.material.emissiveIntensity });
+      o.material.emissive.set(0xeda100); o.material.emissiveIntensity = .35;
+    } else if (saved.has(o)){
+      const s = saved.get(o); o.material.emissive.copy(s.e); o.material.emissiveIntensity = s.i; saved.delete(o);
+    }
+  }));
+}
+function select(id, { fly=false } = {}){
+  if (selected) { highlight(selected, false); anchors[selected]?.el.classList.remove('active'); }
+  selected = id;
+  if (!id) { closePanel(); hideCard(); return; }
+  highlight(id, true);
+  anchors[id].el.classList.add('active');
+  showItem(id);
+  if (renderer.xr.isPresenting) showCard(id);
+  else if (fly) flyTo(anchors[id]);
+}
+
+/* camera fly */
+let fly = null;
+function flyTo(anchor){
+  const tgt = anchor.clone(); tgt.y = Math.max(.25, anchor.y - .12);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  const dist = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target), 1.4, 2.2);
+  const pos = tgt.clone().addScaledVector(dir, dist); pos.y = Math.max(pos.y, tgt.y + .55);
+  fly = { t:0, p0:camera.position.clone(), p1:pos, q0:controls.target.clone(), q1:tgt };
+}
+function stepFly(dt){
+  if (!fly) return;
+  fly.t = Math.min(1, fly.t + dt / .8);
+  const e = fly.t < .5 ? 2*fly.t*fly.t : 1 - Math.pow(-2*fly.t + 2, 2) / 2;
+  camera.position.lerpVectors(fly.p0, fly.p1, e);
+  controls.target.lerpVectors(fly.q0, fly.q1, e);
+  if (fly.t >= 1) fly = null;
+}
+
+/* picking */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const pickables = () => Object.values(itemGroups).flat();
+function pickFromRay(){
+  const hit = raycaster.intersectObjects(pickables(), true)[0];
+  if (!hit) return null;
+  let o = hit.object; while (o && !o.userData.itemId) o = o.parent;
+  return o ? o.userData.itemId : null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; fly = null; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const id = room.visible ? pickFromRay() : null;
+  if (id) select(id, { fly:true });
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.buttons) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  renderer.domElement.style.cursor = room.visible && introDone && pickFromRay() ? 'pointer' : '';
+});
+
+/* ------------------------------------------------------------------ panel */
+const panel = document.getElementById('panel');
+const ptitle = document.getElementById('ptitle');
+const pbody = document.getElementById('pbody');
+const cart = [];
+function frameFor(open){
+  // keep the room visible beside (desktop) or above (phone) the open panel
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!open || renderer.xr.isPresenting){ camera.clearViewOffset(); return; }
+  const r = panel.getBoundingClientRect();
+  if (w < 720) camera.setViewOffset(w, h, 0, Math.round(r.height * .45), w, h);
+  else camera.setViewOffset(w, h, Math.round((r.width + 16) / 2), 0, w, h);
+}
+function openPanel(){ panel.classList.add('open'); frameFor(true); }
+function closePanel(){ panel.classList.remove('open'); frameFor(false); }
+document.getElementById('pclose').addEventListener('click', () => { select(null); closePanel(); });
+
+function showItem(id){
+  const it = byId[id];
+  ptitle.innerHTML = `<h2>${it.name}<span class="ja">${it.ja}</span></h2>`;
+  const initials = it.craft.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  pbody.innerHTML = `
+    <span class="chip">Sample item · demo data</span>
+    <div class="maker"><div class="avatar" style="background:${it.color}">${initials}</div>
+      <div><b>${it.maker} · ${it.craft}</b><span>${it.place} · ${it.km} km from this room</span></div></div>
+    <p class="story">${it.story}</p>
+    <dl class="facts">
+      <dt>Made from</dt><dd>${it.material}</dd>
+      <dt>Time to make</dt><dd>${it.time}</dd>
+      <dt>Made in</dt><dd>${it.place}</dd>
+    </dl>
+    <div class="price"><b>${yen(it.price)}</b><span>incl. tax</span></div>
+    <p class="ships">${it.ships}</p>
+    <button class="btn primary wide" id="add">${cart.includes(id) ? 'In your ship-home list ✓' : 'Add to ship-home list'}</button>`;
+  pbody.querySelector('#add').addEventListener('click', () => {
+    if (!cart.includes(id)) { cart.push(id); updateCart(); toast(`${it.name} added`); showItem(id); }
+  });
+  openPanel();
+}
+function showList(){
+  select(null);
+  ptitle.innerHTML = `<h2>Items in this room<span class="ja">この部屋にあるもの</span></h2>`;
+  pbody.innerHTML = `<span class="chip">Sample items · demo data</span><ul class="list">${ITEMS.map(it =>
+    `<li><button data-id="${it.id}"><span class="num">${byId[it.id].n}</span><span>${it.name}<small>${it.maker} · ${it.place}</small></span><span class="r">${yen(it.price)}</span></button></li>`).join('')}</ul>`;
+  pbody.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => select(b.dataset.id, { fly:true })));
+  openPanel();
+}
+function showCart(){
+  select(null);
+  ptitle.innerHTML = `<h2>Ship-home list<span class="ja">お届けリスト</span></h2>`;
+  if (!cart.length){ pbody.innerHTML = `<p class="empty">Nothing yet. Tap a dot in the room and add what you like.</p>`; openPanel(); return; }
+  const total = cart.reduce((s, id) => s + byId[id].price, 0);
+  pbody.innerHTML = `<ul class="list">${cart.map(id =>
+    `<li><button data-id="${id}"><span class="num">${byId[id].n}</span><span>${byId[id].name}<small>${byId[id].ships}</small></span><span class="r">${yen(byId[id].price)}</span></button></li>`).join('')}</ul>
+    <div class="total"><span>Total</span><span>${yen(total)}</span></div>
+    <button class="btn primary wide" id="checkout">Ship to my home</button>
+    <p class="note">Demo only. No order is placed. In the real service each maker ships direct and the stay earns a share.</p>`;
+  pbody.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => select(b.dataset.id, { fly:true })));
+  pbody.querySelector('#checkout').addEventListener('click', () => toast('Demo only: no order placed'));
+  openPanel();
+}
+function updateCart(){ document.getElementById('cart-count').textContent = cart.length; }
+let toastT;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1800); }
+document.getElementById('btn-items').addEventListener('click', showList);
+document.getElementById('btn-cart').addEventListener('click', showCart);
+addEventListener('keydown', e => { if (e.key === 'Escape') { select(null); closePanel(); } });
+
+/* ------------------------------------------------------------------ AR / VR */
+const card = new THREE.Mesh(new THREE.PlaneGeometry(.7, .44), new THREE.MeshBasicMaterial({ transparent:true, depthTest:false }));
+card.renderOrder = 10; card.visible = false; scene.add(card);
+function showCard(id){
+  const it = byId[id];
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 644;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(252,252,251,.96)'; g.beginPath(); g.roundRect(0,0,1024,644,36); g.fill();
+  g.fillStyle = it.color; g.fillRect(0, 0, 1024, 14);
+  g.fillStyle = '#0b0b0b'; g.font = 'bold 56px sans-serif'; g.fillText(it.name, 48, 104);
+  g.fillStyle = '#52514e'; g.font = '34px sans-serif'; g.fillText(`${it.maker} · ${it.place}`, 48, 158);
+  g.fillStyle = '#0b0b0b'; g.font = '34px sans-serif';
+  let line = '', y = 236;
+  for (const word of it.story.split(' ')){
+    if (g.measureText(line + word).width > 920){ g.fillText(line, 48, y); line = ''; y += 48; if (y > 480) break; }
+    line += word + ' ';
+  }
+  if (y <= 480) g.fillText(line, 48, y);
+  g.fillStyle = '#0b0b0b'; g.font = 'bold 50px sans-serif'; g.fillText(yen(it.price), 48, 594);
+  g.fillStyle = '#898781'; g.font = '28px sans-serif'; g.fillText('Sample item · demo data', 600, 594);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  card.material.map?.dispose(); card.material.map = t; card.material.needsUpdate = true;
+  const p = anchors[id].clone().applyMatrix4(room.matrixWorld);
+  p.y += .32 * room.scale.y + .12;
+  card.position.copy(p);
+  card.scale.setScalar(room.scale.x < 1 ? .45 : 1);
+  card.visible = true;
+}
+function hideCard(){ card.visible = false; }
+
+const controller = renderer.xr.getController(0);
+scene.add(controller);
+const rayLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0,0,-1)]),
+  new THREE.LineBasicMaterial({ color:0x2a78d6 }));
+rayLine.scale.z = 4; rayLine.visible = false; controller.add(rayLine);
+const tmpM = new THREE.Matrix4();
+controller.addEventListener('select', () => {
+  tmpM.identity().extractRotation(controller.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+  raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tmpM);
+  const id = pickFromRay();
+  select(id || null);
+});
+
+let xrMode = null;
+renderer.xr.addEventListener('sessionstart', () => {
+  scene.background = xrMode === 'immersive-ar' ? null : new THREE.Color(stageColor());
+  scanFx.visible = false; clip.constant = 10;
+  if (xrMode === 'immersive-ar'){ room.scale.setScalar(.12); room.position.set(0, -.45, -.9); }
+  else { room.scale.setScalar(1); room.position.set(0, 0, -.6); rayLine.visible = true; }
+  closePanel();
+});
+renderer.xr.addEventListener('sessionend', () => {
+  xrMode = null; room.scale.setScalar(1); room.position.set(0, 0, 0); rayLine.visible = false;
+  scene.background = new THREE.Color(stageColor()); hideCard();
+  document.getElementById('btn-ar').textContent = 'AR'; document.getElementById('btn-vr').textContent = 'VR';
+});
+
+async function setupXR(mode, btn, label){
+  let ok = false;
+  try { ok = !!navigator.xr && await navigator.xr.isSessionSupported(mode); } catch {}
+  if (!ok){
+    btn.disabled = true;
+    btn.title = mode === 'immersive-ar'
+      ? 'AR needs a phone browser with WebXR, like Chrome on Android. iPhone Safari does not support it yet.'
+      : 'VR needs a headset browser with WebXR, like Meta Quest.';
+    return;
+  }
+  btn.title = mode === 'immersive-ar' ? 'Place a small model of the room on a table near you' : 'Open the room in VR';
+  btn.addEventListener('click', async () => {
+    if (renderer.xr.isPresenting){ renderer.xr.getSession().end(); return; }
+    const opts = mode === 'immersive-ar'
+      ? { optionalFeatures:['dom-overlay'], domOverlay:{ root:document.getElementById('ui') } }
+      : { optionalFeatures:['local-floor'] };
+    try {
+      const session = await navigator.xr.requestSession(mode, opts);
+      xrMode = mode;
+      renderer.xr.setReferenceSpaceType(mode === 'immersive-ar' ? 'local' : 'local-floor');
+      await renderer.xr.setSession(session);
+      btn.textContent = `Exit ${label}`;
+    } catch (err) { toast(`Could not start ${label}`); }
+  });
+}
+setupXR('immersive-ar', document.getElementById('btn-ar'), 'AR');
+setupXR('immersive-vr', document.getElementById('btn-vr'), 'VR');
+
+/* ------------------------------------------------------------------ load your own scan */
+const loader = new GLTFLoader();
+let userScan = null;
+const scanBtn = document.getElementById('btn-scan');
+const fileIn = document.getElementById('file');
+scanBtn.addEventListener('click', () => {
+  if (userScan){ scene.remove(userScan); userScan = null; room.visible = true; scanBtn.textContent = 'Load a room scan';
+    document.querySelector('.brand span').textContent = 'Room 203 · demo room'; return; }
+  fileIn.click();
+});
+fileIn.addEventListener('change', async () => {
+  const f = fileIn.files[0]; if (!f) return;
+  const buf = await f.arrayBuffer();
+  loader.parse(buf, '', gltf => {
+    userScan = gltf.scene;
+    const b = new THREE.Box3().setFromObject(userScan), size = b.getSize(new THREE.Vector3());
+    const s = 4.5 / Math.max(size.x, size.z, .01);
+    userScan.scale.setScalar(s);
+    const b2 = new THREE.Box3().setFromObject(userScan), c = b2.getCenter(new THREE.Vector3());
+    userScan.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
+    userScan.traverse(o => { if (o.isMesh){ o.castShadow = o.receiveShadow = true; } });
+    scene.add(userScan); room.visible = false; select(null); closePanel();
+    scanBtn.textContent = 'Back to demo room';
+    document.querySelector('.brand span').textContent = `Your scan · ${f.name}`;
+    toast('Scan loaded. Item tags come in the next version.');
+  }, () => toast('Could not read that file. Try a .glb export.'));
+  fileIn.value = '';
+});
+
+/* ------------------------------------------------------------------ intro scan + loop */
+const params = new URLSearchParams(location.search);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let introDone = false, introT = 0;
+const INTRO = (reduce || params.has('noscan')) ? 0 : 2.8;
+const scanLabel = document.getElementById('scanlabel');
+const hint = document.getElementById('hint');
+function finishIntro(){
+  introDone = true; clip.constant = 10; scanFx.visible = false;
+  scanLabel.style.opacity = 0; hint.style.opacity = 1;
+  setTimeout(() => hint.style.opacity = .0, 9000);
+  const m = location.hash.match(/item=(\w+)/);
+  if (m && byId[m[1]]) select(m[1], { fly:true });
+  else if (location.hash === '#items') showList();
+}
+if (!INTRO) finishIntro();
+
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (panel.classList.contains('open')) frameFor(true);
+  if (w < 720 && !resize.done){ camera.position.set(-1.9, 2.3, 5.8); controls.update(); }
+  resize.done = true;
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const raw = clock.getDelta(), dt = Math.min(raw, .1);
+  if (!introDone){
+    introT += Math.min(raw, .5);
+    const k = Math.min(1, introT / INTRO);
+    const y = -.05 + k * (RH + .2);
+    clip.constant = y; scanFx.position.y = y;
+    scanLabel.textContent = `Loading demo room ${Math.round(k * 100)}%`;
+    if (k >= 1) finishIntro();
+  }
+  stepFly(dt);
+  if (!renderer.xr.isPresenting){ controls.update(); }
+  else if (card.visible){ card.lookAt(renderer.xr.getCamera().position); }
+  lampLight.intensity = 1.5 + Math.sin(performance.now() / 700) * .05;
+  renderer.render(scene, camera);
+  placeDots();
+});
+</script>
+</body>
+</html>
