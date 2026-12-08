@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project History</title>
+<meta name="description" content="Tuba Ali's project history for Fall 2026: from shops in Akita to Stay Local.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  :root{
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781; --hairline:#e1e0d9;
+    --blue:#2a78d6; --green:#1baf7a; --amber:#eda100; --deep-green:#008300; --orange:#e8603c; --red:#d43a2f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c9c8c2; --muted:#94928b; --hairline:#2d2c29;
+    }
+  }
+  :root[data-theme="dark"]{
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c9c8c2; --muted:#94928b; --hairline:#2d2c29;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--page); color:var(--ink-2);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    font-size:16px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  main{max-width:760px;margin:0 auto;padding:56px 16px 64px}
+  a{color:var(--ink);text-decoration-color:var(--orange);text-underline-offset:3px;text-decoration-thickness:1.5px}
+  a:hover{color:var(--orange)}
+  strong{color:var(--ink);font-weight:700}
+  h1,h2{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:800;color:var(--ink);line-height:1.2}
+  h1{font-size:clamp(2.1rem,6vw,2.9rem)}
+  h2{font-size:1.25rem;margin:30px 0 8px}
+  p+p{margin-top:10px}
+  .meta{font-size:.9rem;color:var(--muted);margin-top:6px}
+  .meta span{white-space:nowrap}
+  .goal{margin-top:18px;font-size:1.1rem;color:var(--ink);border-left:3px solid var(--orange);padding-left:12px}
+
+  /* timeline */
+  .line{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:26px 0 4px;position:relative}
+  .line::before{content:"";position:absolute;left:6px;right:6px;top:6px;height:2px;background:var(--hairline)}
+  .line li{position:relative;padding:22px 10px 0 0;font-size:.82rem;line-height:1.45}
+  .line li::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--page);border:2px solid var(--muted)}
+  .line li.now::before{background:var(--orange);border-color:var(--orange)}
+  .line .d{display:block;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  @media (max-width:560px){
+    .line{grid-template-columns:1fr;gap:12px}
+    .line::before{left:6px;right:auto;top:6px;bottom:6px;width:2px;height:auto}
+    .line li{padding:0 0 0 26px}
+  }
+
+  ul.plan{list-style:none;margin-top:6px}
+  ul.plan li{padding-left:16px;position:relative}
+  ul.plan li+li{margin-top:6px}
+  ul.plan li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+  footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--hairline);font-size:.88rem;display:flex;flex-wrap:wrap;gap:6px 22px}
+  footer span{color:var(--muted)}
+
+  @media print{
+    :root{--page:#fff;--ink:#000;--ink-2:#222;--muted:#666;--hairline:#ccc}
+    @page{size:A4;margin:14mm 15mm}
+    body{font-size:9.6pt;line-height:1.48}
+    main{max-width:none;padding:0}
+    h1{font-size:20pt}
+    h2{font-size:11.5pt;margin:11px 0 3px}
+    .goal{margin-top:8px;font-size:10.5pt}
+    .line{margin:12px 0 0}
+    .line li{font-size:8pt;padding-top:18px}
+    p+p{margin-top:4px}
+    ul.plan li+li{margin-top:2px}
+    footer{margin-top:12px;padding-top:6px;font-size:8.5pt}
+    a{text-decoration:none}
+  }
+</style>
+<body>
+<main>
+  <h1>Project history</h1>
+  <p class="meta"><span>Tuba Ali</span> · <span>Henkaku Center, Chiba Institute of Technology</span> · <span>Fall 2026</span></p>
+  <p class="goal">My goal has stayed the same since before this course: help local communities thrive.</p>
+
+  <ol class="line" aria-label="Timeline">
+    <li><span class="d">9 Oct</span>Chose a problem: local businesses competing alone</li>
+    <li><span class="d">14 Oct to 4 Nov</span>Builds 01 to 04: shops working together</li>
+    <li><span class="d">11 Nov to 9 Dec</span>Builds 05 to 09: Order the Shop</li>
+    <li class="now"><span class="d">7 to 8 Dec</span>Back to Stay Local, first sketched in Aug: new slides and a 3D room</li>
+  </ol>
+
+  <h2>Where I started</h2>
+  <p>In 10 interviews in Yokote, Akita, and in five small firms during an AI Sprint, I kept seeing the same thing: rural businesses that could help each other fight decline one by one. I care because I believe residents and the people who support them have to lead a town's revival. My first question was: when do small rural businesses that share visitors do better together than alone? My first step was a public build log at <a href="https://tuba.chibatech.dev/">tuba.chibatech.dev</a>, one build a week.</p>
+
+  <h2>Turning points</h2>
+  <p><strong>Builds 01 to 04: shops working together.</strong> Build 01 had two app mocks: a shared AI assistant for visitors, and SpotOn, where neighbouring shops team up. Feedback was that the names were unclear and that towns already run visitor maps and coupons without much success, so I kept only SpotOn. On Build 03, classmates and the teacher said locals don't need a night at a guesthouse. So in Build 04, visitors and hometown tax donors became the buyers.</p>
+  <p><strong>Builds 05 to 09: Order the Shop.</strong> Reviewers kept asking who pays, so Build 05 started from the money: people back the shop they want in their town before it opens. Three people tested Build 06 and found it unclear who does what. Build 08 followed one person in one town with a one-minute tutorial. At the 2 Dec rehearsal all three testers understood it, but only one reached the loan plan alone. One asked if people would really pay ahead. So in Build 09 paying ahead is optional, and the test is a paper flyer with a reply slip, planned for 10 people.</p>
+  <p><strong>December: back to Stay Local.</strong> On 7 Dec I listed six ideas with Claude, including Stay Local, which I first sketched in August. Claude ranked another idea higher. I chose Stay Local because it is closest to my goal, and Build 04 was already near it: a stay and a nearby shop sharing guests. In Stay Local, small stays fill their rooms with goods from nearby makers. Guests use them, read each item's story and can have it shipped home. The stay gets a share of each sale. I remade the slides as a proposal for a 90-day pilot at T9 HAKODATE, and built a 3D demo room with sample makers that works on a phone or in VR. My own try in VR was a little hard to use, so I had the controls rebuilt. No stay, maker or guest has given feedback on Stay Local yet.</p>
+
+  <h2>How I worked with AI</h2>
+  <p>I built my prototypes with Claude Code, from the weekly builds to the Stay Local room. I decided what to build and what to cut. Claude wrote the code, looked up market numbers and tested the VR room in a headset emulator. Reviewers said my Build 03 page read as if AI wrote it. I now keep rules: plain short words, and three different AI models check every final text for mistakes. In the products I keep AI out of what people must own: in Order the Shop, no AI writes the loan plan.</p>
+
+  <h2>How my thinking changed</h2>
+  <p>At the start I thought the hard part was the idea and its features. Now I think it is finding out, early and cheaply, whether real people will act: reply, pay or order. A survey tells me what people say. A flyer with a reply slip tells me who replies. Stay Local does not follow this yet. AI made building fast, so I built a 3D room before talking to a single stay or maker.</p>
+
+  <h2>Next 90 days</h2>
+  <ul class="plan">
+    <li><strong>Weeks 1 to 4:</strong> show the slides to T9 HAKODATE and ask what share and breakage terms would work. If they say no, ask two other small stays. Meet a few Hakodate makers. Write down the number of orders that would make me stop.</li>
+    <li><strong>Weeks 5 to 13:</strong> start with one room and a few makers, then grow toward five rooms. Count story opens and orders, and talk to guests and makers every week.</li>
+    <li><strong>Order the Shop:</strong> read the flyer replies and decide if it continues.</li>
+  </ul>
+
+  <footer>
+    <span>Links</span>
+    <a href="https://tuba.chibatech.dev/">Build log</a>
+    <a href="../">Stay Local slides</a>
+    <a href="../prototype/">3D room prototype</a>
+  </footer>
+</main>
+</body>
+</html>

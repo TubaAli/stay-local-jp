@@ -6,6 +6,7 @@ Small stays fill their guest rooms with goods from nearby makers: tableware, swe
 
 - Slides: https://tubaali.github.io/stay-local-jp/
 - 3D room prototype: https://tubaali.github.io/stay-local-jp/prototype/
+- Project history (one page, Fall 2026): https://tubaali.github.io/stay-local-jp/history/
 
 ## Slides
 
