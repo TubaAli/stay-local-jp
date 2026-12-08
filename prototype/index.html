@@ -189,6 +189,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
 
 /* ------------------------------------------------------------------
    Demo data. Every item and maker below is a made-up sample.
@@ -772,62 +774,341 @@ document.getElementById('btn-cart').addEventListener('click', showCart);
 addEventListener('keydown', e => { if (e.key === 'Escape') { select(null); closePanel(); } });
 
 /* ------------------------------------------------------------------ AR / VR */
-const card = new THREE.Mesh(new THREE.PlaneGeometry(.7, .44), new THREE.MeshBasicMaterial({ transparent:true, depthTest:false }));
-card.renderOrder = 10; card.visible = false; scene.add(card);
-function showCard(id){
-  const it = byId[id];
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 644;
-  const g = c.getContext('2d');
-  g.fillStyle = 'rgba(252,252,251,.96)'; g.beginPath(); g.roundRect(0,0,1024,644,36); g.fill();
-  g.fillStyle = it.color; g.fillRect(0, 0, 1024, 14);
-  g.fillStyle = '#0b0b0b'; g.font = 'bold 56px sans-serif'; g.fillText(it.name, 48, 104);
-  g.fillStyle = '#52514e'; g.font = '34px sans-serif'; g.fillText(`${it.maker} · ${it.place}`, 48, 158);
-  g.fillStyle = '#0b0b0b'; g.font = '34px sans-serif';
-  let line = '', y = 236;
-  for (const word of it.story.split(' ')){
-    if (g.measureText(line + word).width > 920){ g.fillText(line, 48, y); line = ''; y += 48; if (y > 480) break; }
-    line += word + ' ';
+// Both hands, a visible ray with a cursor, big hit areas, numbered markers,
+// point-at-the-floor to move, thumbstick snap turn, and panels that stay in view.
+const XR_START = new THREE.Vector3(-0.5, 0, 1.3);   // where you stand when VR starts (room space)
+const TURN = THREE.MathUtils.degToRad(30);
+const BLUE = 0x2a78d6, ORANGE = 0xe8603c, FLOORC = 0x7fb3ee;
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif';
+let xrMode = null, xrRefType = 'local-floor', baseRef = null, savedView = null;
+const player = new THREE.Matrix4();       // maps the headset's own space into the room
+const tmpM = new THREE.Matrix4();
+
+/* canvas panels you can point at */
+function rr(g, x, y, w, h, r){ g.beginPath(); g.roundRect(x, y, w, h, r); }
+function wrap(g, text, x, y, maxW, lh, maxLines){
+  let line = '', n = 0;
+  for (const w of text.split(' ')){
+    const t = line ? line + ' ' + w : w;
+    if (line && g.measureText(t).width > maxW){
+      if (n === maxLines - 1){ g.fillText(line + ' …', x, y); return y + lh; }
+      g.fillText(line, x, y); y += lh; n++; line = w;
+    } else line = t;
   }
-  if (y <= 480) g.fillText(line, 48, y);
-  g.fillStyle = '#0b0b0b'; g.font = 'bold 50px sans-serif'; g.fillText(yen(it.price), 48, 594);
-  g.fillStyle = '#898781'; g.font = '28px sans-serif'; g.fillText('Sample item · demo data', 600, 594);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  card.material.map?.dispose(); card.material.map = t; card.material.needsUpdate = true;
-  const p = anchors[id].clone().applyMatrix4(room.matrixWorld);
-  p.y += .32 * room.scale.y + .12;
-  card.position.copy(p);
-  card.scale.setScalar(room.scale.x < 1 ? .45 : 1);
-  card.visible = true;
+  if (line){ g.fillText(line, x, y); y += lh; }
+  return y;
+}
+function drawButton(g, b, hover){
+  const primary = b.kind === 'primary';
+  rr(g, b.x, b.y, b.w, b.h, b.h / 2);
+  g.fillStyle = primary ? (hover ? '#2a78d6' : '#0b0b0b') : (hover ? '#e6eefa' : '#f1f0eb'); g.fill();
+  g.lineWidth = hover ? 8 : 3; g.strokeStyle = hover ? '#2a78d6' : '#d9d8d1'; g.stroke();
+  g.fillStyle = primary ? '#ffffff' : '#0b0b0b';
+  g.font = `600 ${Math.round(b.h * .42)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 2);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+function makePanel(wm, hm, pxW, draw, onPress){
+  const c = document.createElement('canvas'); c.width = pxW; c.height = Math.round(pxW * hm / wm);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(wm, hm),
+    new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthTest:false, depthWrite:false, toneMapped:false }));
+  mesh.renderOrder = 30; mesh.visible = false;
+  mesh.userData = { c, g:c.getContext('2d'), tex, draw, onPress, buttons:[], hover:null, goal:null, snap:false };
+  scene.add(mesh);
+  return mesh;
+}
+function redraw(p){
+  const u = p.userData, g = u.g, W = u.c.width, H = u.c.height;
+  g.clearRect(0, 0, W, H);
+  u.buttons = u.draw(g, W, H) || [];
+  for (const b of u.buttons) drawButton(g, b, u.hover === b.id);
+  u.tex.needsUpdate = true;
+}
+function buttonAt(p, uv){
+  const u = p.userData, x = uv.x * u.c.width, y = (1 - uv.y) * u.c.height;
+  const b = u.buttons.find(b => x >= b.x - 12 && x <= b.x + b.w + 12 && y >= b.y - 12 && y <= b.y + b.h + 12);
+  return b ? b.id : null;
+}
+function openXRPanel(p, dist, drop){ p.userData.dist = dist; p.userData.drop = drop; p.userData.snap = true; redraw(p); p.visible = true; }
+
+/* item card */
+const card = makePanel(.62, .46, 1240, (g, W, H) => {
+  const it = byId[selected]; if (!it) return [];
+  rr(g, 0, 0, W, H, 44); g.fillStyle = '#fcfcfb'; g.fill();
+  g.save(); rr(g, 0, 0, W, H, 44); g.clip(); g.fillStyle = it.color; g.fillRect(0, 0, W, 16); g.restore();
+  g.fillStyle = '#0b0b0b'; g.font = `700 62px ${FONT}`; g.fillText(it.name, 64, 118);
+  g.fillStyle = '#898781'; g.font = `36px ${FONT}`; g.fillText(it.ja, 64, 170);
+  g.font = `700 26px ${FONT}`; const chip = 'SAMPLE ITEM · DEMO DATA', cw = g.measureText(chip).width + 36;
+  rr(g, 64, 196, cw, 44, 22); g.fillStyle = '#fdf1d2'; g.fill(); g.fillStyle = '#8a6200'; g.fillText(chip, 82, 228);
+  g.fillStyle = '#0b0b0b'; g.font = `700 34px ${FONT}`; g.fillText(`${it.maker} · ${it.craft}`, 64, 300);
+  g.fillStyle = '#52514e'; g.font = `30px ${FONT}`; g.fillText(`${it.place} · ${it.km} km from this room`, 64, 344);
+  g.fillStyle = '#0b0b0b'; g.font = `36px ${FONT}`;
+  let y = wrap(g, it.story, 64, 416, W - 128, 50, 3) + 14;
+  for (const [k, v] of [['Made from', it.material], ['Time to make', it.time]]){
+    g.fillStyle = '#898781'; g.font = `30px ${FONT}`; g.fillText(k, 64, y);
+    g.fillStyle = '#0b0b0b'; wrap(g, v, 300, y, W - 364, 40, 1); y += 46;
+  }
+  g.font = `700 56px ${FONT}`; g.fillText(yen(it.price), 64, 704);
+  const pw = g.measureText(yen(it.price)).width;
+  g.fillStyle = '#898781'; g.font = `28px ${FONT}`; g.fillText('incl. tax', 64 + pw + 18, 704);
+  g.fillStyle = '#52514e'; wrap(g, it.ships, 64, 752, W - 128, 36, 1);
+  const inList = cart.includes(selected);
+  return [
+    { id:'add', label: inList ? `In your list ✓  (${cart.length})` : 'Add to ship-home list', kind:'primary', x:64, y:796, w:720, h:92 },
+    { id:'close', label:'Close', x:808, y:796, w:368, h:92 },
+  ];
+}, id => {
+  if (id === 'close') select(null);
+  else if (id === 'add' && selected && !cart.includes(selected)){ cart.push(selected); updateCart(); showItem(selected); redraw(card); }
+});
+function showCard(){
+  if (xrMode === 'immersive-ar' && renderer.xr.getSession()?.domOverlayState) return;  // the page panel shows instead
+  helpPanel.visible = false;
+  openXRPanel(card, xrMode === 'immersive-ar' ? .5 : .8, .08);
 }
 function hideCard(){ card.visible = false; }
 
-const controller = renderer.xr.getController(0);
-scene.add(controller);
-const rayLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0,0,-1)]),
-  new THREE.LineBasicMaterial({ color:0x2a78d6 }));
-rayLine.scale.z = 4; rayLine.visible = false; controller.add(rayLine);
-const tmpM = new THREE.Matrix4();
-controller.addEventListener('select', () => {
-  tmpM.identity().extractRotation(controller.matrixWorld);
-  raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
-  raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tmpM);
-  const id = pickFromRay();
-  select(id || null);
+/* welcome + help */
+const helpPanel = makePanel(.72, .44, 1440, (g, W, H) => {
+  rr(g, 0, 0, W, H, 48); g.fillStyle = '#fcfcfb'; g.fill();
+  g.fillStyle = '#0b0b0b'; g.font = `700 60px ${FONT}`; g.fillText('Room 203 · demo room', 72, 120);
+  g.fillStyle = '#898781'; g.font = `32px ${FONT}`; g.fillText('Stay Local prototype. Every item and maker here is a sample.', 72, 172);
+  const lines = [
+    'Point at a blue number or an item. Pull the trigger to see its story.',
+    'Point at the floor. Pull the trigger to move there.',
+    'Push the thumbstick left or right to turn.',
+    'Using your hands? Pinch your thumb and finger instead of the trigger.',
+  ];
+  lines.forEach((t, i) => {
+    const y = 262 + i * 92;
+    g.beginPath(); g.arc(98, y - 12, 26, 0, Math.PI * 2); g.fillStyle = '#2a78d6'; g.fill();
+    g.fillStyle = '#ffffff'; g.font = `700 30px ${FONT}`; g.textAlign = 'center'; g.fillText(String(i + 1), 98, y - 1); g.textAlign = 'left';
+    g.fillStyle = '#0b0b0b'; g.font = `36px ${FONT}`; wrap(g, t, 146, y, W - 220, 44, 1);
+  });
+  g.fillStyle = '#898781'; g.font = `28px ${FONT}`; g.fillText('Press A or X any time to see this again.', 72, 668);
+  return [
+    { id:'start', label:'Start', kind:'primary', x:72, y:716, w:820, h:104 },
+    { id:'exit', label:'Exit VR', x:920, y:716, w:448, h:104 },
+  ];
+}, id => {
+  helpPanel.visible = false;
+  if (id === 'exit') renderer.xr.getSession()?.end();
 });
+const panels = [card, helpPanel];
 
-let xrMode = null;
+/* numbered markers above each item (only in AR / VR) */
+function markerTex(n, fill){
+  return canvasTex(128, 128, (g, w) => {
+    g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
+    g.beginPath(); g.arc(64, 64, 49, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
+    g.fillStyle = '#ffffff'; g.font = `700 60px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 64, 67);
+  });
+}
+const markers = {};
+const xrHits = [];
+const hitMat = new THREE.MeshBasicMaterial({ visible:false });
+for (const it of ITEMS){
+  const id = it.id;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(.045, 40),
+    new THREE.MeshBasicMaterial({ map:markerTex(byId[id].n, '#2a78d6'), transparent:true, toneMapped:false }));
+  m.userData.tex = [m.material.map, markerTex(byId[id].n, '#e8603c')];
+  m.position.copy(anchors[id]).y += .04; m.renderOrder = 5; m.visible = false;
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 8), hitMat); hit.userData.itemId = id; m.add(hit); xrHits.push(hit);
+  room.add(m); markers[id] = m;
+  // a generous box around each piece, so small things are easy to hit
+  for (const grp of itemGroups[id]){
+    const b = new THREE.Box3().setFromObject(grp).expandByScalar(.04);
+    const size = b.getSize(new THREE.Vector3()).max(new THREE.Vector3(.18, .18, .18));
+    const proxy = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), hitMat);
+    proxy.position.copy(b.getCenter(new THREE.Vector3())); proxy.userData.itemId = id;
+    room.add(proxy); xrHits.push(proxy);
+  }
+}
+// where you can move to (kept away from the walls)
+const floorHit = new THREE.Mesh(new THREE.PlaneGeometry(RW - .6, RD - .6), hitMat);
+floorHit.rotation.x = -Math.PI / 2; floorHit.position.y = .002; floorHit.userData.floor = true; scene.add(floorHit);
+const roomBox = new THREE.Box3(new THREE.Vector3(-RW/2, 0, -RD/2), new THREE.Vector3(RW/2, RH, RD/2));
+const ring = new THREE.Mesh(new THREE.RingGeometry(.15, .21, 48).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color:BLUE, transparent:true, opacity:.9, toneMapped:false }));
+ring.visible = false; scene.add(ring);
+
+/* hands and controllers */
+const ctrlModels = new XRControllerModelFactory();
+const handModels = new XRHandModelFactory();
+const rayGeo = new THREE.CylinderGeometry(.003, .003, 1, 8, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -.5);
+const ctrls = [0, 1].map(i => {
+  const c = renderer.xr.getController(i);
+  const ray = new THREE.Mesh(rayGeo, new THREE.MeshBasicMaterial({ color:BLUE, transparent:true, opacity:.85, toneMapped:false }));
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.012, 16, 12), new THREE.MeshBasicMaterial({ color:BLUE, toneMapped:false }));
+  ray.visible = dot.visible = false; c.add(ray); scene.add(dot);
+  c.userData = { ray, dot, source:null, target:null, key:null, turnArmed:true, helpArmed:true };
+  c.addEventListener('connected', e => { c.userData.source = e.data; });
+  c.addEventListener('disconnected', () => { c.userData.source = null; ray.visible = dot.visible = false; });
+  c.addEventListener('select', () => onXRSelect(c));
+  c.addEventListener('squeeze', () => { if (card.visible) select(null); });
+  scene.add(c);
+  const grip = renderer.xr.getControllerGrip(i); grip.add(ctrlModels.createControllerModel(grip)); scene.add(grip);
+  const hand = renderer.xr.getHand(i); hand.add(handModels.createHandModel(hand, 'mesh')); scene.add(hand);
+  return c;
+});
+function haptic(c, v = .3, ms = 20){ try { c.userData.source?.gamepad?.hapticActuators?.[0]?.pulse(v, ms); } catch {} }
+
+const rayDir = new THREE.Vector3();
+function aim(c){
+  c.updateMatrixWorld(true);
+  tmpM.identity().extractRotation(c.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);
+  raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tmpM);
+  raycaster.far = 15;
+  for (const p of panels){
+    if (!p.visible) continue;
+    const h = raycaster.intersectObject(p, false)[0];
+    if (h){ const id = buttonAt(p, h.uv); return { type: id ? 'button' : 'panel', panel:p, id, point:h.point, dist:h.distance }; }
+  }
+  const list = room.visible ? xrHits : [];
+  const h = raycaster.intersectObjects(xrMode === 'immersive-vr' ? [...list, floorHit] : list, false)[0];
+  if (h && h.object.userData.floor) return { type:'floor', point:h.point, dist:h.distance };
+  if (h) return { type:'item', id:h.object.userData.itemId, point:h.point, dist:h.distance };
+  return null;
+}
+function onXRSelect(c){
+  const t = aim(c);
+  if (!t) return;
+  if (t.type === 'button'){ haptic(c, .5, 30); t.panel.userData.onPress(t.id); }
+  else if (t.type === 'item'){ haptic(c, .5, 30); select(t.id); }
+  else if (t.type === 'floor'){ haptic(c, .4, 25); teleport(t.point); }
+}
+
+/* moving and turning: shift the headset's space instead of the room */
+const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _m = new THREE.Matrix4();
+function applyPlayer(){
+  if (!baseRef) return;
+  _m.copy(player).invert().decompose(_p, _q, _s);
+  renderer.xr.setReferenceSpace(baseRef.getOffsetReferenceSpace(
+    new XRRigidTransform({ x:_p.x, y:_p.y, z:_p.z }, { x:_q.x, y:_q.y, z:_q.z, w:_q.w })));
+}
+function teleport(point){
+  const head = camera.position;
+  player.premultiply(_m.makeTranslation(point.x - head.x, 0, point.z - head.z));
+  applyPlayer();
+  for (const p of panels) if (p.visible) p.userData.snap = true;
+}
+function snapTurn(angle){
+  const h = camera.position;
+  player.premultiply(new THREE.Matrix4().makeTranslation(h.x, 0, h.z)
+    .multiply(new THREE.Matrix4().makeRotationY(angle))
+    .multiply(new THREE.Matrix4().makeTranslation(-h.x, 0, -h.z)));
+  applyPlayer();
+}
+
+/* keep a panel in front of you, and let it catch up when you turn away */
+const fwd = new THREE.Vector3(), toP = new THREE.Vector3();
+function keepInView(p, dt){
+  const u = p.userData, head = camera.position;
+  camera.getWorldDirection(fwd); fwd.y = 0;
+  if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize();
+  toP.copy(p.position).sub(head); const flat = Math.hypot(toP.x, toP.z); toP.y = 0; toP.normalize();
+  const off = Math.acos(THREE.MathUtils.clamp(fwd.dot(toP), -1, 1));
+  if (u.snap || off > THREE.MathUtils.degToRad(48) || flat > u.dist * 1.8 || flat < u.dist * .45){
+    u.goal = head.clone().addScaledVector(fwd, u.dist); u.goal.y = head.y - u.drop;
+    if (u.snap){ p.position.copy(u.goal); u.snap = false; u.goal = null; }
+  }
+  if (u.goal){ p.position.lerp(u.goal, 1 - Math.exp(-dt * 7)); if (p.position.distanceTo(u.goal) < .004) u.goal = null; }
+  p.lookAt(head);
+}
+
+/* run every frame while in AR / VR */
+function xrTick(dt){
+  xrFrames++;
+  if (xrFrames < 3) return;              // wait until the headset pose is known
+  if (xrFrames === 3){ for (const p of panels) if (p.visible) p.userData.snap = true; }
+  for (const id in markers){
+    const m = markers[id], on = id === selected || ctrls.some(c => c.userData.target?.id === id);
+    m.lookAt(camera.position);
+    m.material.map = m.userData.tex[on ? 1 : 0];
+    const far = xrMode === 'immersive-ar' ? 2.5 : THREE.MathUtils.clamp(m.getWorldPosition(_p).distanceTo(camera.position) / 1.6, 1, 2.2);
+    m.scale.setScalar(far * (on ? 1.25 : 1));
+  }
+  let floorPoint = null; const hover = new Map();
+  for (const c of ctrls){
+    const u = c.userData, src = u.source;
+    const pointer = src && src.targetRayMode === 'tracked-pointer';
+    u.ray.visible = u.dot.visible = !!pointer;
+    if (!pointer){ u.target = null; continue; }
+    const t = aim(c); u.target = t;
+    let len = t ? t.dist : (raycaster.ray.intersectBox(roomBox, _p) ? raycaster.ray.origin.distanceTo(_p) : 4);
+    u.ray.scale.z = Math.max(.05, len - .01);
+    const col = !t ? BLUE : t.type === 'floor' ? FLOORC : t.type === 'panel' ? 0x9a9993 : ORANGE;
+    u.ray.material.color.setHex(col); u.dot.material.color.setHex(col);
+    u.dot.visible = !!t; if (t) u.dot.position.copy(t.point);
+    if (t?.type === 'floor') floorPoint = t.point;
+    if (t?.type === 'button') hover.set(t.panel, t.id);
+    const key = t ? t.type + ':' + (t.id || '') : null;
+    if (key !== u.key && t && (t.type === 'item' || t.type === 'button')) haptic(c, .15, 12);
+    u.key = key;
+    // thumbstick: left / right to turn. A or X button: help.
+    const gp = src.gamepad;
+    if (gp && xrMode === 'immersive-vr'){
+      const x = gp.axes.length >= 4 ? gp.axes[2] : (gp.axes[0] || 0);
+      if (u.turnArmed && Math.abs(x) > .7){ snapTurn(x > 0 ? -TURN : TURN); u.turnArmed = false; haptic(c, .2, 15); }
+      else if (Math.abs(x) < .3) u.turnArmed = true;
+      const a = gp.buttons[4]?.pressed;
+      if (a && u.helpArmed){ if (helpPanel.visible) helpPanel.visible = false; else { if (selected) select(null); openXRPanel(helpPanel, .95, .05); } }
+      u.helpArmed = !a;
+    }
+  }
+  ring.visible = !!floorPoint; if (floorPoint) ring.position.set(floorPoint.x, .006, floorPoint.z);
+  for (const p of panels){
+    if (!p.visible) continue;
+    const h = hover.get(p) || null;
+    if (h !== p.userData.hover){ p.userData.hover = h; redraw(p); }
+    keepInView(p, dt);
+  }
+}
+let xrFrames = 0;
+
 renderer.xr.addEventListener('sessionstart', () => {
-  scene.background = xrMode === 'immersive-ar' ? null : new THREE.Color(stageColor());
+  savedView = { pos:camera.position.clone(), quat:camera.quaternion.clone(), target:controls.target.clone(), fov:camera.fov };
+  if (!introDone) finishIntro();
+  fly = null; xrFrames = 0;
   scanFx.visible = false; clip.constant = 10;
-  if (xrMode === 'immersive-ar'){ room.scale.setScalar(.12); room.position.set(0, -.45, -.9); }
-  else { room.scale.setScalar(1); room.position.set(0, 0, -.6); rayLine.visible = true; }
-  closePanel();
+  closePanel(); camera.clearViewOffset();
+  renderer.shadowMap.needsUpdate = true;
+  for (const id in markers) markers[id].visible = room.visible;
+  if (xrMode === 'immersive-ar'){
+    scene.background = null;
+    room.scale.setScalar(.12); room.position.set(0, -.45, -.9);
+  } else {
+    scene.background = new THREE.Color(stageColor());
+    room.scale.setScalar(1); room.position.set(0, 0, 0);
+    baseRef = renderer.xr.getReferenceSpace();
+    player.makeTranslation(XR_START.x, XR_START.y + (xrRefType === 'local' ? 1.5 : 0), XR_START.z);
+    applyPlayer();
+    openXRPanel(helpPanel, .95, .05);
+  }
+  if (selected) showCard();
 });
 renderer.xr.addEventListener('sessionend', () => {
-  xrMode = null; room.scale.setScalar(1); room.position.set(0, 0, 0); rayLine.visible = false;
-  scene.background = new THREE.Color(stageColor()); hideCard();
+  renderer.xr.setReferenceSpace(null); baseRef = null;
+  room.scale.setScalar(1); room.position.set(0, 0, 0);
+  scene.background = new THREE.Color(stageColor());
+  for (const p of panels) p.visible = false;
+  for (const id in markers) markers[id].visible = false;
+  for (const c of ctrls){ c.userData.ray.visible = c.userData.dot.visible = false; c.userData.target = null; }
+  ring.visible = false;
+  if (savedView){
+    camera.position.copy(savedView.pos); camera.quaternion.copy(savedView.quat);
+    camera.fov = savedView.fov; camera.zoom = 1; controls.target.copy(savedView.target);
+  }
+  resize(); controls.update();
+  if (selected) showItem(selected);
+  xrMode = null;
   document.getElementById('btn-ar').textContent = 'AR'; document.getElementById('btn-vr').textContent = 'VR';
 });
+
+// in AR, taps on the page buttons and panel should not also tap the room
+document.getElementById('ui').addEventListener('beforexrselect', e => { if (e.target.id !== 'ui') e.preventDefault(); });
 
 async function setupXR(mode, btn, label){
   let ok = false;
@@ -844,14 +1125,22 @@ async function setupXR(mode, btn, label){
     if (renderer.xr.isPresenting){ renderer.xr.getSession().end(); return; }
     const opts = mode === 'immersive-ar'
       ? { optionalFeatures:['dom-overlay'], domOverlay:{ root:document.getElementById('ui') } }
-      : { optionalFeatures:['local-floor'] };
+      : { optionalFeatures:['local-floor', 'hand-tracking'] };
+    let session;
+    try { session = await navigator.xr.requestSession(mode, opts); }
+    catch (err) { toast(`Could not start ${label}`); return; }
     try {
-      const session = await navigator.xr.requestSession(mode, opts);
       xrMode = mode;
-      renderer.xr.setReferenceSpaceType(mode === 'immersive-ar' ? 'local' : 'local-floor');
+      xrRefType = 'local';
+      if (mode === 'immersive-vr'){
+        try { await session.requestReferenceSpace('local-floor'); xrRefType = 'local-floor'; } catch {}
+      }
+      renderer.xr.setReferenceSpaceType(xrRefType);
       await renderer.xr.setSession(session);
       btn.textContent = `Exit ${label}`;
-    } catch (err) { toast(`Could not start ${label}`); }
+    } catch (err) {
+      xrMode = null; session.end().catch(() => {}); toast(`Could not start ${label}`);
+    }
   });
 }
 setupXR('immersive-ar', document.getElementById('btn-ar'), 'AR');
@@ -863,7 +1152,7 @@ let userScan = null;
 const scanBtn = document.getElementById('btn-scan');
 const fileIn = document.getElementById('file');
 scanBtn.addEventListener('click', () => {
-  if (userScan){ scene.remove(userScan); userScan = null; room.visible = true; scanBtn.textContent = 'Load a room scan';
+  if (userScan){ scene.remove(userScan); userScan = null; room.visible = true; renderer.shadowMap.needsUpdate = true; scanBtn.textContent = 'Load a room scan';
     document.querySelector('.brand span').textContent = 'Room 203 · demo room'; return; }
   fileIn.click();
 });
@@ -878,7 +1167,7 @@ fileIn.addEventListener('change', async () => {
     const b2 = new THREE.Box3().setFromObject(userScan), c = b2.getCenter(new THREE.Vector3());
     userScan.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
     userScan.traverse(o => { if (o.isMesh){ o.castShadow = o.receiveShadow = true; } });
-    scene.add(userScan); room.visible = false; select(null); closePanel();
+    scene.add(userScan); room.visible = false; select(null); closePanel(); renderer.shadowMap.needsUpdate = true;
     scanBtn.textContent = 'Back to demo room';
     document.querySelector('.brand span').textContent = `Your scan · ${f.name}`;
     toast('Scan loaded. Item tags come in the next version.');
@@ -895,6 +1184,7 @@ const scanLabel = document.getElementById('scanlabel');
 const hint = document.getElementById('hint');
 function finishIntro(){
   introDone = true; clip.constant = 10; scanFx.visible = false;
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;  // the room does not move, so draw shadows once
   scanLabel.style.opacity = 0; hint.style.opacity = 1;
   setTimeout(() => hint.style.opacity = .0, 9000);
   const m = location.hash.match(/item=(\w+)/);
@@ -925,7 +1215,7 @@ renderer.setAnimationLoop(() => {
   }
   stepFly(dt);
   if (!renderer.xr.isPresenting){ controls.update(); }
-  else if (card.visible){ card.lookAt(renderer.xr.getCamera().position); }
+  else xrTick(dt);
   lampLight.intensity = 1.5 + Math.sin(performance.now() / 700) * .05;
   renderer.render(scene, camera);
   placeDots();

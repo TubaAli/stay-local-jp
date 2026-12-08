@@ -24,7 +24,10 @@ Small stays fill their guest rooms with goods from nearby makers: tableware, swe
 - "Items in this room" lists everything. "Ship-home list" collects picks. Checkout is a demo and places no order.
 - "Load a room scan" opens a `.glb` file (for example a phone scan exported from Polycam or Scaniverse) in place of the demo room. Item tags are not added to loaded scans yet.
 - AR: shows the room as a small model on a table. Needs Chrome on Android with WebXR. iPhone Safari has no WebXR, so the button is disabled there.
-- VR: needs a WebXR headset browser such as Meta Quest.
+- VR: needs a WebXR headset browser such as Meta Quest. Works with either controller or with bare hands (pinch).
+  - Point at a blue number or an item and pull the trigger to open its card. The card has "Add to ship-home list" and "Close", and follows you if you turn away.
+  - Point at the floor and pull the trigger to move there. Thumbstick left or right turns 30°.
+  - Grip closes the card. A or X shows the help panel, which also has "Exit VR".
 - Deep links: `?noscan` skips the intro, `#item=teaset` opens an item, `#items` opens the list.
 
 The room is hand-built, not a real scan. All makers, stories and prices are made-up samples and are labeled that way in the app.
