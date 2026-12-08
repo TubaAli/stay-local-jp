@@ -1,49 +1,63 @@
-# Stay Local Japan
+# Stay Local
 
-Small stays fill their guest rooms with goods from nearby makers: tableware, sweets, sake, cushions, bedding, lamps, art. Guests use them during the stay, tap an item to read its story, and can have it shipped home. The stay gets a share of each sale. Makers ship only after an order.
+Save the small places you shop in, in 3D. Later, walk through them again in the app and buy from the shop. I call this experiential shopping. It is for small local shops in towns and cities, and the people who visit them.
+
+Idea stage. Nothing sold, no partner signed, and no shop or shopper has tried it yet.
 
 ## Links
 
 - Slides: https://tubaali.github.io/stay-local-jp/
-- 3D room prototype: https://tubaali.github.io/stay-local-jp/prototype/
+- 3D prototype: https://tubaali.github.io/stay-local-jp/prototype/
 - Project history (one page, Fall 2026): https://tubaali.github.io/stay-local-jp/history/
+
+## Build log
+
+- 20 Aug 2026: first sketch, as a pitch deck.
+- 7 to 8 Dec: slides and a 3D guest room in Hakodate with made-up makers, as a proposal for a pilot at a small stay.
+- 8 Dec: VR controls rebuilt after they were hard to use (tested only in a Quest 3 emulator). Added a Zoom out button. Every item is now a real product with a link to the shop that sells it.
+- 8 Dec, small pivot: from one guest room to any small place you shop in (guest rooms, shops, markets, studios, in towns and cities). Added a second demo place, a craft and food shop, and a "My places" gallery. The name Stay Local stays for now.
 
 ## Slides
 
-`index.html`. Eight slides, mostly photos, EN/JA.
+`index.html`. Nine slides, mostly photos, EN/JA.
 
 - `←` / `→`, space, or swipe to move
 - `L` or the button to switch English and 日本語
 - Add `?ja` to the URL to open in Japanese, `#4` to open on slide 4
 
-## 3D room prototype
+## 3D prototype
 
 `prototype/index.html`. One file, three.js from a CDN, no build step.
 
 - Drag to look around, scroll or pinch to zoom.
-- Tap a numbered dot or an item to see its maker, story, materials, price and shipping note.
-- "Items in this room" lists everything. "Ship-home list" collects picks. Checkout is a demo and places no order.
-- "Load a room scan" opens a `.glb` file (for example a phone scan exported from Polycam or Scaniverse) in place of the demo room. Item tags are not added to loaded scans yet.
-- AR: shows the room as a small model on a table. Needs Chrome on Android with WebXR. iPhone Safari has no WebXR, so the button is disabled there.
-- VR: needs a WebXR headset browser such as Meta Quest. Works with either controller or with bare hands (pinch).
-  - Point at a blue number or an item and pull the trigger to open its card. The card has "Add to ship-home list" and "Close", and follows you if you turn away.
+- "My places" shows the saved places: Room 203 (a guest room) and Corner shop. Both are made up and built by hand, not scanned.
+- Tap a numbered dot or an item to see the real product: maker, story, materials, price and shipping, checked on 8 Dec 2026. The 3D models are simple stand-ins.
+- "Buy from ..." opens the product on the shop's own page (its own site or its Rakuten store). The prototype sells nothing itself.
+- "Zoom out" (in the item panel, or the floating button) goes back to the whole place.
+- "Items here" lists the items in the current place. "Save for later" adds an item to "Saved items", grouped by place, each with its buy link. Saved items are kept only until the page is closed.
+- "Add a place" in My places opens a `.glb` file (for example a phone scan from Polycam or Scaniverse) as a new place. Item tags are not added to loaded scans yet.
+- AR: shows the place as a small model on a table. Needs Chrome on Android with WebXR. iPhone Safari has no WebXR, so the button is disabled there. Not yet tried on a real phone.
+- VR: needs a WebXR headset browser such as Meta Quest. Works with either controller or with bare hands (pinch). Tested only in an emulator so far.
+  - Point at a blue number or an item and pull the trigger to open its card. The card has "Save for later" and "Close", and follows you if you turn away.
   - Point at the floor and pull the trigger to move there. Thumbstick left or right turns 30°.
   - Grip closes the card. A or X shows the help panel, which also has "Exit VR".
-- Deep links: `?noscan` skips the intro, `#item=teaset` opens an item, `#items` opens the list.
+- Deep links: `?noscan` skips the intro, `?nowelcome` hides the welcome card, `#place=shop` opens a place, `#item=teaset` opens an item, `#items` opens the list, `#places` opens My places.
 
-The room is hand-built, not a real scan. All makers, stories and prices are made-up samples and are labeled that way in the app.
+Of the 15 products, 7 are made in or near Hakodate. The rest come from elsewhere in Hokkaido and Japan. In the demo shop, each Buy button goes to the shop that really sells the item. In real use, it would go to the shop you visited.
 
-## Status
+## Still open
 
-Idea stage. Nothing sold, no partners signed. The deck is a proposal for a pilot at [T9 HAKODATE](https://t9-hakodate.jp/) (a 5-room stay in a 1920 building in Hakodate) with local makers. Still open: the stay's share per sale, who covers breakage or loss, and a real contact address.
+Who scans each shop and tags its items, how a shop would pay (a fee is planned but not decided), and how to count orders that happen on the shop's own page.
 
 ## Photo credits
 
-All from Wikimedia Commons. Only the first, `brick.jpg` and `motomachi.jpg` are in Hakodate. The rest are example photos from elsewhere in Japan.
+All from Wikimedia Commons. `hero.jpg`, `market.jpg`, `brick.jpg` and `motomachi.jpg` are in Hakodate. The rest are example photos from elsewhere in Japan.
 
 | File | Photo | Author | License |
 |---|---|---|---|
 | `img/hero.jpg` | [Aerial view of Hakodate at night](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Hakodate_at_night.jpg) | Fumikas Sagisavas | CC0 |
+| `img/market.jpg` | [Hakodate Asaichi, Hokkaido](https://commons.wikimedia.org/wiki/File:Hakodate_Asaichi_Hokkaido_Japan05bs5.jpg) | 663highland | CC BY 2.5 |
+| `img/street.jpg` | [Shōtengai of Nakano, interior](https://commons.wikimedia.org/wiki/File:Sh%C5%8Dtengai_of_Nakano_Interior.jpg) | Charlie fong | CC BY-SA 4.0 |
 | `img/hands.jpg` | [Japanese wheel pottery workshop 02](https://commons.wikimedia.org/wiki/File:Japanese_wheel_pottery_workshop_02.jpg) | Lodz Design | CC BY 2.0 |
 | `img/potter.jpg` | [Japanese wheel pottery workshop](https://commons.wikimedia.org/wiki/File:Japanese_wheel_pottery_workshop.jpg) | Lodz Design | CC BY 2.0 |
 | `img/tea.jpg` | [Shizuoka bancha, second infusion](https://commons.wikimedia.org/wiki/File:Shizuoka_bancha_-_second_infusion.jpg) | Difference engine | CC BY-SA 4.0 |
@@ -55,4 +69,4 @@ All from Wikimedia Commons. Only the first, `brick.jpg` and `motomachi.jpg` are 
 | `img/brick.jpg` | [Kanemori Red Brick Warehouse](https://commons.wikimedia.org/wiki/File:Kanemori_Red_Brick_Warehouse.jpg) | OraMAAG | CC BY 4.0 |
 | `img/motomachi.jpg` | [Motomachi Catholic Church, Hakodate](https://commons.wikimedia.org/wiki/File:Motomachi_Catholic_Church_in_Hakodate_Hokkaido_Japan01n.jpg) | 663highland | CC BY 2.5 |
 
-`img/prototype.jpg` is a screenshot of the prototype. Photos were resized and cropped. CC BY-SA photos stay under CC BY-SA.
+`img/prototype.jpg` and `img/prototype-shop.jpg` are screenshots of the prototype. Photos were resized and cropped. CC BY-SA photos stay under CC BY-SA.

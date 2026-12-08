@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stay Local Room</title>
-<meta name="description" content="Prototype: look around a guest room in 3D, tap the things in it, and read each maker's story.">
+<title>Stay Local Places</title>
+<meta name="description" content="Prototype: walk again through places you shopped in, saved in 3D, and buy each item on the page of the shop that sells it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -138,6 +138,42 @@
   }
   #file{display:none}
   .short{display:none}
+  .phead .zo{border:1px solid var(--hairline);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500;margin-left:auto;white-space:nowrap}
+  .phead .zo + .x{margin-left:4px}
+  .phead .zo:hover{border-color:var(--muted)}
+  .chip.real{color:var(--deep-green);border-color:var(--deep-green)}
+  a.btn{text-decoration:none;color:inherit}
+  a.btn.primary{color:var(--page)}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .src{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .src a{color:var(--ink-2)}
+  .group{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  .group:first-child{margin-top:0}
+  .list .buy{margin-left:auto;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none;white-space:nowrap;padding:6px 2px}
+  .list .row{display:flex;align-items:center;gap:8px}
+  .list .row > button{flex:1;min-width:0}
+  .places{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .places button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;padding:8px;border:1px solid var(--hairline);border-radius:12px;background:transparent}
+  .places button:hover{border-color:var(--muted)}
+  .places button.here{border-color:var(--orange)}
+  .places img,.places .ph{width:104px;height:68px;border-radius:8px;object-fit:cover;flex:none;background:var(--stage);display:grid;place-items:center;color:var(--muted);font-size:24px}
+  .places b{display:block;font-size:15px}
+  .places small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+  .places .now{color:var(--orange);font-weight:700}
+  .lead{font-size:14px;color:var(--ink-2);line-height:1.6;margin-bottom:12px}
+  #zoomout{
+    position:absolute;left:50%;bottom:max(18px, env(safe-area-inset-bottom));transform:translateX(-50%);
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  #zoomout.on{opacity:1;pointer-events:auto}
+  #welcome{
+    position:absolute;left:16px;top:84px;width:min(360px, calc(100vw - 32px));
+    background:var(--surface);border:1px solid var(--hairline);border-radius:14px;box-shadow:var(--shadow);
+    padding:16px 18px;font-size:14px;line-height:1.6;color:var(--ink-2);display:none;
+  }
+  #welcome.on{display:block}
+  #welcome b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+  #welcome .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 
   @media (max-width:720px){
     .bar{left:10px;right:10px;gap:6px}
@@ -149,6 +185,8 @@
       transform:translateY(calc(100% + 24px));
     }
     #hint{font-size:12px;bottom:14px}
+    #zoomout{bottom:14px}
+    #welcome{top:auto;bottom:10px;left:10px;width:auto;right:10px}
     .long{display:none}
     .short{display:inline}
   }
@@ -161,21 +199,27 @@
 </script>
 </head>
 <body>
-<div id="stage" aria-label="3D view of a guest room"></div>
+<div id="stage" aria-label="3D view of a saved place"></div>
 <div id="dots"></div>
 
 <div id="ui">
   <div class="bar">
-    <div class="brand"><b>Stay Local</b> <span>Room 203 · demo room</span></div>
-    <button class="btn" id="btn-items"><span class="long">Items in this room</span><span class="short">Items</span></button>
-    <button class="btn" id="btn-cart"><span class="long">Ship-home list</span><span class="short">My list</span> <span class="badge" id="cart-count">0</span></button>
+    <div class="brand"><b>Stay Local</b> <span id="where">Room 203 · Hakodate</span></div>
+    <button class="btn primary" id="btn-places"><span class="long">My places</span><span class="short">Places</span></button>
+    <button class="btn" id="btn-items"><span class="long">Items here</span><span class="short">Items</span></button>
+    <button class="btn" id="btn-cart"><span class="long">Saved items</span><span class="short">Saved</span> <span class="badge" id="cart-count">0</span></button>
     <button class="btn" id="btn-ar" title="Checking AR support">AR</button>
     <button class="btn" id="btn-vr" title="Checking VR support">VR</button>
-    <button class="btn" id="btn-scan">Load a room scan</button>
     <input type="file" id="file" accept=".glb,model/gltf-binary">
   </div>
-  <div id="scanlabel">Loading demo room</div>
-  <div id="hint" style="opacity:0">Drag to look around · Tap a blue dot to see its story</div>
+  <div id="scanlabel">Opening Room 203</div>
+  <div id="hint" style="opacity:0">Drag to look around · Tap a blue dot to see the item</div>
+  <button class="btn primary" id="zoomout" aria-label="Zoom out to see the whole place">Zoom out</button>
+  <div id="welcome" role="dialog" aria-label="About this prototype">
+    <b>Shop the places you visited</b>
+    This is a prototype of Stay Local. The idea: each shop is scanned in 3D once, and you save the places you shop in. Later you walk through them again and buy. This guest room in Hakodate is made up and built by hand. The items in it are real. Tap a blue dot to see one and its buy link.
+    <div class="row"><button class="btn primary" id="w-look">Look around</button><button class="btn" id="w-places">See my places</button></div>
+  </div>
   <div id="toast"></div>
   <aside id="panel" aria-live="polite">
     <div class="phead"><div id="ptitle"></div><button class="x" id="pclose" aria-label="Close">×</button></div>
@@ -193,56 +237,98 @@ import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFa
 import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
 
 /* ------------------------------------------------------------------
-   Demo data. Every item and maker below is a made-up sample.
+   Places and items. The places are hand-built demo scenes, not real scans.
+   The items are real products, linked to the shop that sells them.
+   The 3D models are simple stand-ins.
 ------------------------------------------------------------------ */
-const ITEMS = [
-  { id:'scroll', name:'Hakodate Bay at Dusk', ja:'函館湾の夕暮れ（掛け軸）', color:'#2a78d6',
-    maker:'Sample artist', craft:'Ink painter', place:'Motomachi, Hakodate', km:0.8,
-    story:'Painted from the slope above the harbor on winter evenings. The blue is a mineral pigment the artist grinds by hand, so no two scrolls match.',
-    material:'Ink and mineral pigment on washi, silk mount', time:'About 3 weeks', price:48000,
-    ships:'Ships worldwide, rolled in a paulownia box.' },
-  { id:'teaset', name:'Stoneware tea set', ja:'灰釉の茶器セット', color:'#8a6a4a',
-    maker:'Sample potter', craft:'Wood-fired pottery', place:'Nanae, near Hakodate', km:14,
-    story:'Glazed with ash from the potter’s own wood kiln. The fire decides the final color, so every cup comes out a little different.',
-    material:'Local clay, wood-ash glaze', time:'6 weeks including two firings', price:16500,
-    ships:'Ships worldwide, packed by the maker.' },
-  { id:'table', name:'Low table (chabudai)', ja:'ちゃぶ台', color:'#1baf7a',
-    maker:'Sample woodworker', craft:'Furniture', place:'Hokuto, Hokkaido', km:17,
-    story:'Made from Hokkaido oak and joined without nails. The legs fold flat, so the table ships in one box.',
-    material:'Hokkaido oak, plant oil finish', time:'About 10 days', price:68000,
-    ships:'Ships worldwide as one flat box.' },
-  { id:'sweets', name:'Seasonal sweets', ja:'季節の和菓子', color:'#e8603c',
-    maker:'Sample confectioner', craft:'Wagashi', place:'Jujigai, Hakodate', km:1.1,
-    story:'Shaped by hand each morning from sweet bean paste. The design changes with the season, so the next guest gets a different set.',
-    material:'Azuki beans, rice flour, sugar', time:'Made the same morning', price:2400,
-    ships:'Fresh food: delivery in Japan only. Visit the shop to buy more.' },
-  { id:'sake', name:'Junmai sake, 720 ml', ja:'純米酒 720ml', color:'#008300',
-    maker:'Sample brewery', craft:'Sake brewing', place:'Southern Hokkaido', km:22,
-    story:'Brewed in the cold months from Hokkaido rice and local spring water. Each season’s batch tastes a little different.',
-    material:'Hokkaido rice, water, koji', time:'About 2 months to brew', price:3800,
-    ships:'The brewery ships it, only to countries that allow alcohol by post.' },
-  { id:'zabuton', name:'Indigo floor cushion', ja:'藍染めの座布団', color:'#1f3556',
-    maker:'Sample dyer', craft:'Indigo dyeing', place:'Hakodate', km:2.3,
-    story:'The cotton cover is dipped in an indigo vat about twenty times. Each dip makes the blue a little deeper.',
-    material:'Cotton, natural indigo, cotton filling', time:'About 2 weeks', price:9800,
-    ships:'Ships worldwide.' },
-  { id:'futon', name:'Futon with cotton sheets', ja:'布団と綿のシーツ', color:'#52514e',
-    maker:'Sample bedding shop', craft:'Futon making', place:'Hakodate', km:1.6,
-    story:'A family workshop that has made and refilled futons by hand for three generations. A new set of the same sheets can ship to your home.',
-    material:'Cotton filling, cotton sheets', time:'2 days per futon', price:54000,
-    ships:'Ships worldwide in a large box.' },
-  { id:'pillow', name:'Buckwheat hull pillow', ja:'そば殻枕', color:'#eda100',
-    maker:'Sample bedding shop', craft:'Pillow making', place:'Hakodate', km:1.6,
-    story:'Filled with hulls from Hokkaido buckwheat. Open the side zip to add or take out hulls and set your own height.',
-    material:'Buckwheat hulls, linen cover', time:'1 day', price:7200,
-    ships:'Ships worldwide. Some countries inspect plant material at customs.' },
-  { id:'lamp', name:'Washi paper lamp', ja:'和紙の行灯', color:'#d43a2f',
-    maker:'Sample paper maker', craft:'Handmade washi', place:'Southern Hokkaido', km:30,
-    story:'The paper is made sheet by sheet from mulberry fiber, then stretched over a cedar frame. It softens the light the way a shoji screen does.',
-    material:'Kozo washi, cedar', time:'About 1 week', price:22000,
-    ships:'Ships worldwide.' },
+const PLACES = [
+  { id:'stay', name:'Room 203', kind:'Guest room in a small stay (made up)', town:'Hakodate', hint:'A tatami room. Things in it come from Hakodate and around Japan' },
+  { id:'shop', name:'Corner shop', kind:'Craft and food shop (made up)', town:'Hakodate', hint:'Shelves of things made in Hokkaido' },
 ];
-const byId = Object.fromEntries(ITEMS.map((it, i) => [it.id, {...it, n:i+1}]));
+const placeById = Object.fromEntries(PLACES.map(p => [p.id, p]));
+const CHECKED = '8 Dec 2026';
+const ITEMS = [
+  // Guest room
+  { id:'scroll', at:'stay', name:'North Night View, framed print', ja:'吉岡浩太郎『北の夜景』函館 シルクスクリーン', color:'#2a78d6',
+    maker:'Kotaro Yoshioka, print artist', seller:'Art Gallery Maeda', line:'A print of Hakodate at night', km:null, town:'Japan',
+    story:'A framed silkscreen of the Hakodate night view by the print artist Kotaro Yoshioka (1928 to 2016). It is sold by an art dealer, not by a local maker.',
+    material:'Silkscreen on paper, framed', price:18000, ships:'Shipping included.', src:'Rakuten (an art dealer in Aichi)',
+    url:'https://item.rakuten.co.jp/auc-agmaeda/kh-sdl26/' },
+  { id:'teaset', at:'stay', name:'Shudei clay teapot, 225 ml', ja:'朱泥急須 225ml', color:'#8a6a4a',
+    maker:'Taisuke Shiraiwa, Kurakake kiln', town:'Hakodate', km:null,
+    story:'A teapot from the Kurakake kiln in Hakodate. Each teapot has its own number and there is only one of each. This one holds 225 ml.',
+    material:'Shudei (red) clay', price:38500, ships:'One of a kind. Order with the form on his site. It arrives in 2 to 3 weeks.', src:"The maker's own site",
+    url:'https://taisuke-shiraiwa.com/2026/10/02/%e3%80%90no-2026042%e3%80%91225-ml-38500-jpy/' },
+  { id:'table', at:'stay', name:'Round folding table (chabudai), 60 cm', ja:'ちゃぶ台 折りたたみ 丸 60cm', color:'#1baf7a',
+    maker:'Chocomoco', town:'Sapporo, Hokkaido', km:null,
+    story:'Made one by one by local craftsmen from Hokkaido fir, to the shop’s own design. The legs fold. 60 cm across and 32 cm high.',
+    material:'Hokkaido fir (todomatsu), coated top', price:19800, ships:'Free shipping in Japan.', src:"Rakuten (the shop's own store)",
+    url:'https://item.rakuten.co.jp/chocomoco/country_mini_table2/' },
+  { id:'sweets', at:'stay', name:'Dorayaki, box of 5', ja:'どらやき 5個箱入', color:'#e8603c',
+    maker:'Hakodate Senshuan Sohonke', town:'Hakodate', km:null,
+    story:'This Hakodate sweets shop has made dorayaki since the 1920s. The bean filling uses azuki from southern Hokkaido, cooked over three days, and each pancake is cooked by hand.',
+    material:'Azuki beans, sugar, wheat flour, egg', price:1650, ships:'Japan only. Keeps about 5 days.', src:"The shop's own online store",
+    url:'https://sensyuan.official.ec/items/28638900' },
+  { id:'sake', at:'stay', name:'Goryo junmai ginjo sake, 720 ml', ja:'五稜 純米吟醸 720ml', color:'#008300',
+    maker:'Hakodate Goryo no Kura', town:'Hakodate', km:null,
+    story:'Brewed in Hakodate from Hokkaido rice polished to 55%, with very soft water from the Matsukura river. The brewery says it is their most popular sake.',
+    material:'Hokkaido rice, koji, water', price:3080, ships:'Shipping is extra.', src:"Rakuten (the brewery's own store)",
+    url:'https://item.rakuten.co.jp/hakodate-goryo-shop/10000001/' },
+  { id:'zabuton', at:'stay', name:'Indigo cotton floor cushion', ja:'松阪もめん 座布団', color:'#1f3556',
+    maker:'Yamada Futon', town:'Matsusaka, Mie', km:null,
+    story:'The cover is Matsusaka cotton, woven from yarn dyed with indigo. 53 by 53 cm and about 8 cm thick.',
+    material:'Cotton cover, cotton and polyester filling', price:12100, ships:'Back-ordered, about 3 weeks. Overseas shipping is offered through Rakuten.', src:"Rakuten (the shop's own store)",
+    url:'https://item.rakuten.co.jp/e-futon/01zamkme53/' },
+  { id:'futon', at:'stay', name:'Handmade cotton futon set, single', ja:'綿布団 掛け・敷き 組布団（シングル）', color:'#52514e',
+    maker:'Kawamura Futon', town:'Aira, Kagoshima', km:null,
+    story:'The owner, a certified futon maker, makes each set alone, from sewing the cover to sun-drying the cotton. Made to order.',
+    material:'Cotton filling, Enshu cotton cover', price:94600, ships:'Free shipping in Japan. Arrives within 2 months.', src:"The maker's own shop",
+    url:'https://nemuriya.shop-pro.jp/?pid=171992705' },
+  { id:'pillow', at:'stay', name:'Buckwheat hull pillow, 35 × 55 cm', ja:'そばがら枕 35×55cm', color:'#eda100',
+    maker:'Nemunoki', town:'Kyoto', km:null,
+    story:'Filled by hand for each order with buckwheat hulls grown in Hokkaido and washed in hot water.',
+    material:'Hokkaido buckwheat hulls, unbleached cotton cover', price:4220, ships:'Ships in Japan in about a week.', src:"The maker's own site",
+    url:'https://www.e-nemunoki.com/sobamakuratop.html' },
+  { id:'lamp', at:'stay', name:'Michi-akari washi lantern', ja:'道あかり', color:'#d43a2f',
+    maker:'Ozeki', town:'Gifu', km:null,
+    story:'Made by a lantern maker in Gifu. Kozo washi over a basswood base, 27 cm tall, lit by an LED candle.',
+    material:'Kozo washi, basswood', price:18700, ships:'Shipping is extra. Ships in about 7 days.', src:"The maker's own shop",
+    url:'https://akariya-jishichi.co.jp/?pid=192026926' },
+  // Corner shop
+  { id:'bear', at:'shop', name:'Carved bear with salmon', ja:'鮭喰熊（木彫り）', color:'#5b3b22',
+    maker:'Tomiya Kyodo Mingei', town:'Asahikawa, Hokkaido', km:null,
+    story:'Hand-carved in Asahikawa by the carver Umehara. A bear with a salmon is a classic Hokkaido carving. It comes with a stand and a small wooden name tag.',
+    material:'Shina (Japanese linden) wood', price:5720, ships:'¥550 in Hokkaido, ¥1,100 elsewhere in Japan. Free over ¥5,000.', src:"The shop's own site",
+    url:'https://www.tomiya-s.com/eshopdo/refer/vid1-398-1-1.html' },
+  { id:'kombu', at:'shop', name:'Makombu kelp, folded, 200 g', ja:'真昆布（折り）200g', color:'#2a3324',
+    maker:'Minamikayabe Fisheries Co-op', town:'Minamikayabe, Hakodate', km:null,
+    story:'Makombu kelp from Minamikayabe in Hakodate, farmed for one year and folded. Use it to make dashi. It keeps for 12 months.',
+    material:'Makombu kelp', price:2340, ships:'Shipping is added in the order email.', src:"The co-op's own shop",
+    url:'http://www.konbunosato.com/item/makonbuori/' },
+  { id:'coffee', at:'shop', name:'Hakodate Mild Blend coffee beans', ja:'函館マイルドブレンド', color:'#8e6a42',
+    maker:'Misuzu Coffee', town:'Hakodate', km:null,
+    story:'A Hakodate coffee roaster that started in 1932. A mild house blend of beans from Brazil, Colombia, Honduras and more. You pick the roast and the grind.',
+    material:'Coffee beans', price:820, per:'per 100 g', ships:'Japan only. Free shipping over ¥5,400.', src:"The roaster's own shop",
+    url:'https://www.misuzucoffee.com/shop/item/i0010/i0010-i0010-1/i00010907/' },
+  { id:'glass', at:'shop', name:'Coral glass “Coramirel”', ja:'コラミレル 珊瑚が揺れるグラス', color:'#e8603c',
+    maker:'Yukie Glass', town:'Otaru, Hokkaido', km:null,
+    story:'One of a kind, with coral and pink patches in the glass. A round rim, a square base and a thick, heavy bottom.',
+    material:'Crystal glass', price:11000, ships:'Free shipping in Japan over ¥10,000. One of a kind, so it may sell out.', src:"The studio's own shop",
+    url:'https://yukieglass.shop-pro.jp/?pid=194431785' },
+  { id:'honey', at:'shop', name:'Raw honey “Early Summer”, 350 g', ja:'『初夏』非加熱生はちみつ 350g', color:'#eda100',
+    maker:'Onuma Garo Herb Garden', town:'Nanae, near Hakodate', km:null,
+    story:'Raw honey that is not heated. The early summer harvest comes from wild acacia and horse chestnut flowers in the hills, and tastes light and mild.',
+    material:'Honey', price:3780, ships:'¥600 by Letter Pack for up to 2 jars.', src:"The farm's own shop",
+    url:'https://garoherb.thebase.in/items/27052028' },
+  { id:'spoon', at:'shop', name:'Wooden dinner spoon, cherry', ja:'木の匙 ディナースプーン（さくら）', color:'#c08a5a',
+    maker:'Ki no Saji Ranpuu', seller:'Co mo feel', town:'Hakodate', km:null,
+    story:'Hand-carved from cherry wood by a spoon maker in Hakodate. The grain is different on every piece.',
+    material:'Cherry wood, oil and beeswax finish', price:3080, ships:'Shipping depends on region and size.', src:'Co mo feel, a craft shop in Sapporo',
+    url:'https://shop.comofeel.com/items/136516252' },
+];
+const byId = {};
+{ const n = {}; for (const it of ITEMS){ n[it.at] = (n[it.at] || 0) + 1; byId[it.id] = { ...it, n:n[it.at] }; } }
+const itemsAt = at => ITEMS.filter(it => it.at === at);
 const yen = v => '¥' + v.toLocaleString('en-US');
 
 /* ------------------------------------------------------------------ renderer */
@@ -384,32 +470,27 @@ const ceilTex = canvasTex(1024, 820, (g,w,h) => {
   }
 });
 
-const scrollTex = canvasTex(600, 1360, (g, w, h) => {
-  g.fillStyle = '#4a4536'; g.fillRect(0,0,w,h);           // silk mount
-  g.fillStyle = '#6b5f45'; g.fillRect(36, 150, w-72, h-330); // inner band
-  const X = 60, Y = 190, W = w-120, H = h-410;              // painting
-  const sky = g.createLinearGradient(0, Y, 0, Y+H);
-  sky.addColorStop(0, '#e9dfc8'); sky.addColorStop(.45, '#efe2c4'); sky.addColorStop(.62, '#e3c9a0'); sky.addColorStop(1, '#ece2cc');
+const scrollTex = canvasTex(1000, 720, (g, w, h) => {
+  // a night view of Hakodate from the mountain: the city on a narrow strip of land between two bays
+  g.fillStyle = '#f2ede2'; g.fillRect(0, 0, w, h);                   // paper margin
+  const X = 70, Y = 70, W = w - 140, H = h - 170;
+  const sky = g.createLinearGradient(0, Y, 0, Y + H);
+  sky.addColorStop(0, '#0b1430'); sky.addColorStop(.35, '#1c2a55'); sky.addColorStop(1, '#0a1022');
   g.fillStyle = sky; g.fillRect(X, Y, W, H);
-  g.fillStyle = 'rgba(232,120,70,.35)'; g.beginPath(); g.arc(X+W*0.7, Y+H*0.36, 26, 0, 7); g.fill(); // sun
-  // mountain (Mt Hakodate silhouette, ink wash)
-  const m = g.createLinearGradient(0, Y+H*.3, 0, Y+H*.62);
-  m.addColorStop(0, 'rgba(40,40,45,.85)'); m.addColorStop(1, 'rgba(60,60,70,.35)');
-  g.fillStyle = m; g.beginPath(); g.moveTo(X, Y+H*.6);
-  g.bezierCurveTo(X+W*.15, Y+H*.5, X+W*.3, Y+H*.34, X+W*.45, Y+H*.33);
-  g.bezierCurveTo(X+W*.6, Y+H*.33, X+W*.72, Y+H*.47, X+W, Y+H*.56);
-  g.lineTo(X+W, Y+H*.62); g.lineTo(X, Y+H*.62); g.fill();
-  // harbor water in mineral blue
-  const sea = g.createLinearGradient(0, Y+H*.6, 0, Y+H);
-  sea.addColorStop(0, 'rgba(42,90,150,.85)'); sea.addColorStop(1, 'rgba(42,90,150,.15)');
-  g.fillStyle = sea; g.fillRect(X, Y+H*.6, W, H*.4);
+  g.fillStyle = '#0e1a3a'; g.fillRect(X, Y + H*.32, W, H*.68);          // the two bays
+  const land = (r) => { g.beginPath(); g.moveTo(X, Y + H*.32); g.bezierCurveTo(X + W*.3, Y + H*.3, X + W*.4, Y + H*.5, X + W*.43, Y + H); g.lineTo(X + W*.62, Y + H); g.bezierCurveTo(X + W*.6, Y + H*.5, X + W*.72, Y + H*.3, X + W, Y + H*.32); g.lineTo(X + W, Y + H*.28); g.lineTo(X, Y + H*.28); g.closePath(); };
+  land(); g.fillStyle = '#141b2c'; g.fill();
+  g.save(); land(); g.clip();
   const r = rand(13);
-  for (let i = 0; i < 60; i++){ g.fillStyle = `rgba(255,${190+r()*50},120,${.5+r()*.5})`; g.fillRect(X+W*.05+r()*W*.9, Y+H*(.58+r()*.04), 3, 3); }
-  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2;
-  for (let i = 0; i < 9; i++){ const yy = Y+H*(.66+i*.035); g.beginPath(); g.moveTo(X+W*(.1+r()*.3), yy); g.lineTo(X+W*(.5+r()*.4), yy); g.stroke(); }
-  g.fillStyle = 'rgba(30,30,30,.8)'; g.beginPath(); g.moveTo(X+W*.3, Y+H*.8); g.lineTo(X+W*.42, Y+H*.8); g.lineTo(X+W*.39, Y+H*.815); g.lineTo(X+W*.33, Y+H*.815); g.fill(); // boat
-  g.fillStyle = '#c0392b'; g.fillRect(X+W-70, Y+H-90, 34, 34); g.fillStyle = '#f2e6cf'; g.fillRect(X+W-63, Y+H-83, 8, 20);
-  noise(g, w, h, .05, 17);
+  for (let i = 0; i < 1400; i++){
+    const x = X + r()*W, y = Y + H*.28 + Math.pow(r(), 1.6)*H*.72;
+    g.fillStyle = r() < .7 ? `rgba(255,${200 + r()*40},${110 + r()*60},${.55 + r()*.45})` : `rgba(235,240,255,${.5 + r()*.4})`;
+    g.fillRect(x, y, 2 + r()*2.5, 2 + r()*2.5);
+  }
+  g.restore();
+  for (let i = 0; i < 40; i++){ g.fillStyle = `rgba(255,220,150,${.15 + r()*.2})`; g.fillRect(X + r()*W, Y + H*(.33 + r()*.6), 26 + r()*40, 1.5); } // light on the water
+  g.fillStyle = 'rgba(40,30,20,.65)'; g.font = 'italic 26px serif'; g.textAlign = 'right'; g.fillText('Yoshioka', X + W, Y + H + 52);
+  noise(g, w, h, .04, 17);
 });
 
 const kasuriTex = canvasTex(512, 512, (g, w, h) => {
@@ -445,23 +526,28 @@ const labelTex = canvasTex(256, 128, (g, w, h) => {
 });
 
 /* ------------------------------------------------------------------ build the room */
-const room = new THREE.Group();
+const room = new THREE.Group();   // holds every place; AR scales this one group
 scene.add(room);
-const RW = 4.5, RD = 3.6, RH = 2.4;
+const RW = 4.5, RD = 3.6, RH = 2.4;  // every demo place uses the same footprint
+const places = {};
+let cur = room;                    // the place being built
+function beginPlace(id){ const g = new THREE.Group(); g.userData.place = id; room.add(g); places[id] = g; cur = g; return g; }
 const wood = () => mat({ color:0x7a5636, roughness:.55 });
 const darkWood = () => mat({ color:0x3b2a1d, roughness:.45 });
 
 function plane(w, h, material, pos, rot){
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
   m.position.set(...pos); if (rot) m.rotation.set(...rot);
-  m.receiveShadow = true; room.add(m); return m;
+  m.receiveShadow = true; cur.add(m); return m;
 }
-function box(w, h, d, material, pos, parent=room, rounded=0){
+function box(w, h, d, material, pos, parent=cur, rounded=0){
   const geo = rounded ? new RoundedBoxGeometry(w, h, d, 3, rounded) : new THREE.BoxGeometry(w, h, d);
   const m = new THREE.Mesh(geo, material);
   m.position.set(...pos); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
 }
 
+/* ---------------- place 1: guest room ---------------- */
+beginPlace('stay');
 // floor, ceiling, walls (one-sided, so walls between you and the room disappear)
 plane(RW, RD, mat({ map:tatamiTex, roughness:.9 }), [0,0,0], [-Math.PI/2,0,0]);
 plane(RW, RD, mat({ map:ceilTex, roughness:.7, emissive:0x6b4f33, emissiveMap:ceilTex, emissiveIntensity:.35 }), [0,RH,0], [Math.PI/2,0,0]);
@@ -484,18 +570,18 @@ box(1.4, .12, .52, darkWood(), [-RW/2+.72, .06, -RD/2+.26]);
 
 /* clickable items */
 const itemGroups = {};
-function item(id){ const g = new THREE.Group(); g.userData.itemId = id; room.add(g); (itemGroups[id] ||= []).push(g); return g; }
+function item(id){ const g = new THREE.Group(); g.userData.itemId = id; cur.add(g); (itemGroups[id] ||= []).push(g); return g; }
 
-// 1 hanging scroll
+// 1 framed print of the Hakodate night view
 {
   const g = item('scroll');
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(.52, 1.18), mat({ map:scrollTex, roughness:.85 }));
-  p.position.set(0, 0, 0); p.castShadow = true; g.add(p);
-  for (const y of [.6, -.6]){
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .6, 16), darkWood());
-    rod.rotation.z = Math.PI/2; rod.position.y = y; rod.castShadow = true; g.add(rod);
-  }
-  g.position.set(-RW/2+.72, 1.3, -RD/2+.03);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(.66, .475), mat({ map:scrollTex, roughness:.6 }));
+  p.position.z = .022; g.add(p);
+  const frameMat = darkWood();
+  box(.74, .04, .04, frameMat, [0, .257, .02], g); box(.74, .04, .04, frameMat, [0, -.257, .02], g);
+  box(.04, .554, .04, frameMat, [-.35, 0, .02], g); box(.04, .554, .04, frameMat, [.35, 0, .02], g);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.position.set(-RW/2+.78, 1.45, -RD/2+.01);
 }
 
 // 2 low table
@@ -536,9 +622,13 @@ const TABLE_Y = .36;
   const g = item('sweets');
   const plate = new THREE.Mesh(new THREE.CylinderGeometry(.1, .09, .014, 40), mat({ color:0x4a1c16, roughness:.25 }));
   plate.position.y = .007; plate.castShadow = true; g.add(plate);
-  for (const [x, z, c] of [[-.035,.02,0xf2a7b8],[.035,.025,0x9cc56a],[0,-.04,0xf4ead8]]){
-    const s = new THREE.Mesh(new THREE.SphereGeometry(.026, 20, 14), mat({ color:c, roughness:.65 }));
-    s.scale.y = .72; s.position.set(x, .03, z); s.castShadow = true; g.add(s);
+  for (const [x, z] of [[-.035,.02],[.035,.025],[0,-.04]]){
+    for (const [y, c] of [[.018, 0x8a4f26], [.034, 0x9a5b2e]]){
+      const d = new THREE.Mesh(new THREE.SphereGeometry(.032, 24, 12), mat({ color:c, roughness:.55 }));
+      d.scale.y = .26; d.position.set(x, y, z); d.castShadow = true; g.add(d);
+    }
+    const bean = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .008, 24), mat({ color:0x3a1d18, roughness:.6 }));
+    bean.position.set(x, .026, z); g.add(bean);
   }
   g.position.set(.34, TABLE_Y, .34);
 }
@@ -590,6 +680,217 @@ const lampLight = new THREE.PointLight(0xffc27a, 1.6, 4, 2);
   g.position.set(RW/2 - .32, 0, -RD/2 + .32);
 }
 
+/* ---------------- place 2: a small local shop ---------------- */
+beginPlace('shop');
+const plankTex = canvasTex(1800, 1440, (g, w, h) => {
+  const r = rand(51), ph = 72;
+  for (let y = 0; y < h; y += ph){
+    let x = -r() * 400;
+    while (x < w){
+      const len = 300 + r() * 500, t = r();
+      g.fillStyle = `rgb(${170 + t*30},${122 + t*26},${78 + t*20})`; g.fillRect(x, y, len, ph);
+      g.strokeStyle = 'rgba(80,50,25,.18)';
+      for (let k = 0; k < 5; k++){ const yy = y + 8 + r()*(ph-16); g.beginPath(); g.moveTo(x, yy); g.bezierCurveTo(x+len*.3, yy+r()*8-4, x+len*.6, yy+r()*8-4, x+len, yy); g.stroke(); }
+      g.fillStyle = 'rgba(60,35,15,.55)'; g.fillRect(x, y, 3, ph);
+      x += len;
+    }
+    g.fillStyle = 'rgba(60,35,15,.5)'; g.fillRect(0, y, w, 3);
+  }
+  noise(g, w, h, .04, 53);
+});
+const wallTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#e9e3d7'; g.fillRect(0,0,w,h); noise(g,w,h,.05,57,3); }, [3,2]);
+const windowTex = canvasTex(1440, 960, (g, w, h) => {
+  const sky = g.createLinearGradient(0, 0, 0, h*.8);
+  sky.addColorStop(0, '#dfeaf2'); sky.addColorStop(1, '#f6efe2');
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  const r = rand(61);   // the street outside: soft building shapes
+  for (let x = 0; x < w; x += 120 + r()*90){
+    const bh = h*(.18 + r()*.25);
+    g.fillStyle = `rgba(${150+r()*40},${130+r()*30},${120+r()*30},.35)`; g.fillRect(x, h*.78 - bh, 110 + r()*60, bh);
+  }
+  g.fillStyle = 'rgba(120,110,100,.25)'; g.fillRect(0, h*.78, w, h*.22);
+  g.fillStyle = '#4a3423';                          // frame and mullions
+  g.fillRect(0, 0, w, 26); g.fillRect(0, h*.8, w, h*.2); g.fillRect(0, 0, 26, h); g.fillRect(w-26, 0, 26, h);
+  for (let i = 1; i < 3; i++) g.fillRect(w*i/3 - 10, 0, 20, h*.8);
+  g.fillRect(0, h*.28, w, 12);
+  g.fillStyle = 'rgba(255,255,255,.25)';             // a little glare
+  for (let i = 0; i < 3; i++){ g.beginPath(); g.moveTo(w*i/3 + 60, 40); g.lineTo(w*i/3 + 140, 40); g.lineTo(w*i/3 + 40, h*.75); g.lineTo(w*i/3 - 40, h*.75); g.fill(); }
+});
+const signTex = canvasTex(1024, 200, (g, w, h) => {
+  g.fillStyle = '#3b2a1d'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#f2e6cf'; g.font = 'bold 92px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('北海道のもの', w/2, h/2 + 6);
+});
+function labelTexOf(bg, fg, text, size=56){
+  return canvasTex(256, 160, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = fg; g.font = `bold ${size}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w/2, h/2 + 4);
+  });
+}
+const waveTex = canvasTex(256, 512, (g, w, h) => {
+  g.fillStyle = '#1f3556'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(240,244,248,.85)'; g.lineWidth = 3;
+  for (let y = 0; y < h + 32; y += 32) for (let x = (y/32)%2 ? 0 : 32; x < w + 64; x += 64)
+    for (const rr of [28, 20, 12]){ g.beginPath(); g.arc(x, y, rr, Math.PI, 0); g.stroke(); }
+  noise(g, w, h, .06, 63);
+});
+
+// floor, ceiling, walls
+plane(RW, RD, mat({ map:plankTex, roughness:.7 }), [0,0,0], [-Math.PI/2,0,0]);
+plane(RW, RD, mat({ color:0xe9e1d2, roughness:.8, emissive:0x6b5a44, emissiveIntensity:.25 }), [0,RH,0], [Math.PI/2,0,0]);
+plane(RW, RH, mat({ map:wallTex }), [0, RH/2, -RD/2]);
+plane(RD, RH, mat({ map:wallTex }), [-RW/2, RH/2, 0], [0,Math.PI/2,0]);
+plane(RD, RH, mat({ map:windowTex, emissive:0xfff6e6, emissiveMap:windowTex, emissiveIntensity:.55, roughness:.3 }), [RW/2, RH/2, 0], [0,-Math.PI/2,0]);
+plane(RW, RH, mat({ map:wallTex }), [0, RH/2, RD/2], [0,Math.PI,0]);
+box(RW, .1, .04, wood(), [0, .05, -RD/2 + .02]);                     // skirting
+box(1.3, .22, .03, mat({ map:signTex, roughness:.6 }), [-.2, 2.12, -RD/2 + .02]);
+
+// back shelves
+const shelfWood = () => mat({ color:0x8a6440, roughness:.55 });
+const SX = -.2, SW = 3.0, SD = .36, SZ = -RD/2 + .2;
+for (const x of [SX - SW/2, SX + SW/2]) box(.04, 1.95, SD, shelfWood(), [x, .975, SZ]);
+for (const x of [SX - SW/2 + 1.0, SX - SW/2 + 2.0]) box(.03, 1.9, SD, shelfWood(), [x, .95, SZ]);
+const SHELF_Y = [.08, .56, 1.04, 1.52, 1.95];
+for (const y of SHELF_Y) box(SW, .035, SD, shelfWood(), [SX, y, SZ]);
+box(SW, 1.95, .02, mat({ color:0xd8cdb8, roughness:.9 }), [SX, .975, SZ - SD/2 + .01]);
+
+// things on the shelves that are not tagged (just to fill the shop)
+{
+  const r = rand(71), cols = [0xd9c7a3, 0x9c3d2e, 0x2f4d3a, 0xc9a35a, 0x6b7f99, 0xe8dcc6, 0x7a5636];
+  for (const [y, x0, x1] of [[.56, SX-1.45, SX-.55], [1.04, SX+.05, SX+1.45], [1.52, SX+.55, SX+1.45], [.08, SX-1.45, SX+1.45], [1.52, SX-1.45, SX-.6]]){
+    let x = x0;
+    while (x < x1){
+      const kind = r(), wdt = .07 + r()*.09, hgt = .08 + r()*.16;
+      if (kind < .55) box(wdt, hgt, .1 + r()*.08, mat({ color:cols[Math.floor(r()*cols.length)], roughness:.8 }), [x + wdt/2, y + .0175 + hgt/2, SZ + (r()-.5)*.08], cur, .006);
+      else {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(wdt*.45, wdt*.45, hgt, 20), mat({ color:cols[Math.floor(r()*cols.length)], roughness:.5 }));
+        m.position.set(x + wdt/2, y + .0175 + hgt/2, SZ + (r()-.5)*.08); m.castShadow = true; cur.add(m);
+      }
+      x += wdt + .03 + r()*.04;
+    }
+  }
+}
+
+// counter by the left wall
+box(.62, .92, 1.25, mat({ color:0x6e4e33, roughness:.55 }), [-RW/2 + .4, .46, -.35]);
+box(.7, .04, 1.32, mat({ color:0x9c7447, roughness:.45 }), [-RW/2 + .4, .94, -.35], cur, .01);
+box(.26, .14, .2, mat({ color:0x2b2b2b, roughness:.4 }), [-RW/2 + .38, 1.03, -.62], cur, .02);    // register
+box(.2, .02, .14, mat({ color:0xf2ede3, roughness:.8 }), [-RW/2 + .42, .97, -.32]);               // paper bags
+
+// display table in the middle
+const TBL_Y = .78;
+box(1.3, .05, .72, mat({ color:0x9c7447, roughness:.45 }), [.35, TBL_Y - .025, .35], cur, .012);
+for (const [x, z] of [[-.25,.05],[.95,.05],[-.25,.65],[.95,.65]]) box(.05, TBL_Y - .05, .05, shelfWood(), [x, (TBL_Y - .05)/2, z]);
+box(1.18, .03, .6, shelfWood(), [.35, .22, .35]);
+
+// pendant lights
+const shopLight = new THREE.PointLight(0xffd29a, 1.4, 6, 2);
+shopLight.position.set(.35, 1.9, .35); cur.add(shopLight);
+for (const x of [-.15, .85]){
+  box(.008, .45, .008, mat({ color:0x222222 }), [x, RH - .225, .35]);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(.14, .16, 28, 1, true), mat({ color:0x2f2f2f, roughness:.5, side:THREE.DoubleSide }));
+  shade.position.set(x, RH - .5, .35); cur.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.04, 16, 10), new THREE.MeshBasicMaterial({ color:0xfff0d0, clippingPlanes:[clip] }));
+  bulb.position.set(x, RH - .57, .35); cur.add(bulb);
+}
+
+/* tagged items in the shop */
+// carved bear on the table
+{
+  const g = item('bear');
+  const walnut = mat({ color:0x5b3b22, roughness:.8, flatShading:true });
+  box(.32, .03, .15, mat({ color:0xb08a5c, roughness:.7 }), [0, .015, 0], g);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 9, 6), walnut); body.scale.set(.13, .075, .065); body.position.y = .12; body.castShadow = true; g.add(body);
+  for (const [x, z] of [[-.08,-.035],[-.08,.035],[.07,-.035],[.07,.035]]){
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.018, .022, .08, 7), walnut); leg.position.set(x, .07, z); leg.castShadow = true; g.add(leg);
+  }
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), walnut); head.scale.set(.05, .045, .045); head.position.set(.135, .14, 0); head.castShadow = true; g.add(head);
+  const snout = new THREE.Mesh(new THREE.CylinderGeometry(.018, .026, .05, 7), walnut); snout.rotation.z = Math.PI/2; snout.position.set(.18, .13, 0); g.add(snout);
+  for (const z of [-.028, .028]){ const ear = new THREE.Mesh(new THREE.SphereGeometry(.014, 6, 4), walnut); ear.position.set(.125, .18, z); g.add(ear); }
+  const fish = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), mat({ color:0xb9c3c9, roughness:.3, metalness:.3 })); fish.scale.set(.012, .016, .06); fish.position.set(.2, .12, 0); g.add(fish);
+  g.position.set(.02, TBL_Y, .3); g.rotation.y = -.35;
+}
+// kombu packs on the table
+{
+  const g = item('kombu');
+  const lab = labelTexOf('#f4efe3', '#1d2a1c', '真こんぶ', 62);
+  for (const [x, z, ry] of [[0, 0, .05], [.02, .17, -.06]]){
+    const pack = new THREE.Group();
+    box(.4, .03, .13, mat({ color:0x2a3324, roughness:.55 }), [0, .015, 0], pack, .008);
+    box(.12, .032, .135, mat({ map:lab, roughness:.8 }), [-.08, .016, 0], pack);
+    pack.position.set(x, 0, z); pack.rotation.y = ry; g.add(pack);
+  }
+  g.position.set(.62, TBL_Y, .25);
+}
+// coffee bags on the middle shelf
+{
+  const g = item('coffee');
+  const lab = labelTexOf('#f6efe2', '#3b2a1d', 'COFFEE', 44);
+  for (let i = 0; i < 3; i++){
+    box(.12, .19, .07, mat({ color:0xb48a5a, roughness:.85 }), [i*.15, .095, 0], g, .01);
+    box(.12, .03, .05, mat({ color:0x8e6a42, roughness:.85 }), [i*.15, .2, 0], g);
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(.09, .056), mat({ map:lab, roughness:.8 })); l.position.set(i*.15, .1, .0365); g.add(l);
+  }
+  g.position.set(SX - 1.35, SHELF_Y[2] + .0175, SZ + .04);
+}
+// honey jars on the low shelf
+{
+  const g = item('honey');
+  const lab = labelTexOf('#fbf8f0', '#3b2a1d', 'HONEY', 44);
+  for (let i = 0; i < 3; i++){
+    const glassM = mat({ color:0xeef3f2, roughness:.06, transparent:true, opacity:.3, depthWrite:false });
+    const jar = new THREE.Mesh(new RoundedBoxGeometry(.075, .13, .075, 3, .012), glassM); jar.position.set(i*.11, .065, 0); g.add(jar);
+    const fill = new THREE.Mesh(new RoundedBoxGeometry(.066, .11, .066, 3, .01), mat({ color:0xe9bd55, roughness:.25, transparent:true, opacity:.92 }));
+    fill.position.set(i*.11, .058, 0); fill.castShadow = true; g.add(fill);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .022, 28), mat({ color:0xd8c8a8, roughness:.6 })); lid.position.set(i*.11, .141, 0); lid.castShadow = true; g.add(lid);
+    const seal = new THREE.Mesh(new THREE.BoxGeometry(.012, .03, .08), mat({ color:0x1a1a1a, roughness:.6 })); seal.position.set(i*.11, .14, 0); g.add(seal);
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(.06, .05), mat({ map:lab, roughness:.8 })); l.position.set(i*.11, .07, .0385); g.add(l);
+  }
+  g.position.set(SX + .2, SHELF_Y[1] + .0175, SZ + .06);
+}
+// glass tumblers on the top shelf
+{
+  const g = item('glass');
+  const prof = [[0,0],[.034,0],[.036,.006],[.04,.1],[.037,.1],[.033,.008],[0,.008]].map(([x,y]) => new THREE.Vector2(x,y));
+  const cupGeo = new THREE.LatheGeometry(prof, 32);
+  const tints = [0xf2a49a, 0xf6c2c8, 0xf0b08e];
+  for (let i = 0; i < 3; i++){
+    const c = new THREE.Mesh(cupGeo, mat({ color:tints[i], roughness:.05, transparent:true, opacity:.55, depthWrite:false, side:THREE.DoubleSide }));
+    c.position.set(i*.11, 0, 0); g.add(c);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.034, .034, .008, 28), mat({ color:tints[i], roughness:.05, transparent:true, opacity:.8 })); base.position.set(i*.11, .004, 0); base.castShadow = true; g.add(base);
+  }
+  g.position.set(SX - .3, SHELF_Y[3] + .0175, SZ + .05);
+}
+// cloths hanging on the left wall (decoration, not tagged)
+{
+  const g = new THREE.Group(); cur.add(g);
+  box(.03, .03, .9, darkWood(), [0, 1.62, 0], g);
+  for (const [z, s] of [[-.27, 0], [0, 1], [.27, 2]]){
+    const t = canvasTex(256, 512, (cg, w, h) => { cg.drawImage(waveTex.image, 0, 0); if (s === 1){ cg.fillStyle = 'rgba(232,96,60,.25)'; cg.fillRect(0,0,w,h); } if (s === 2){ cg.fillStyle = 'rgba(240,235,220,.55)'; cg.fillRect(0,0,w,h); } });
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(.24, .78), mat({ map:t, roughness:.95, side:THREE.DoubleSide }));
+    c.position.set(.02, 1.22, z); c.rotation.y = Math.PI/2; c.castShadow = true; g.add(c);
+  }
+  g.position.set(-RW/2 + .05, 0, .95);
+}
+// cherry spoons on a tray at the counter
+{
+  const g = item('spoon');
+  box(.3, .02, .2, mat({ color:0x3b2a1d, roughness:.5 }), [0, .01, 0], g, .006);
+  const cherry = mat({ color:0xc08a5a, roughness:.45 });
+  for (let i = 0; i < 4; i++){
+    const sp = new THREE.Group();
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI*2, 0, Math.PI/2), cherry);
+    bowl.scale.set(.025, .009, .019); bowl.rotation.x = Math.PI; bowl.position.set(.07, .03, 0); bowl.castShadow = true; sp.add(bowl);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(.004, .006, .14, 10), cherry);
+    handle.rotation.z = Math.PI/2; handle.position.set(-.025, .028, 0); handle.castShadow = true; sp.add(handle);
+    sp.position.set(0, 0, -.06 + i*.04); sp.rotation.y = (i - 1.5) * .08; g.add(sp);
+  }
+  g.position.set(-RW/2 + .42, .96, .02); g.rotation.y = Math.PI/2;
+}
+
+cur = room;
+places.shop.visible = false;
+
 /* ------------------------------------------------------------------ scan effect */
 const scanFx = new THREE.Group();
 {
@@ -623,9 +924,10 @@ for (const it of ITEMS){
 const v3 = new THREE.Vector3();
 function placeDots(){
   const w = stage.clientWidth, h = stage.clientHeight;
-  const show = !renderer.xr.isPresenting && room.visible && introDone;
+  const show = !renderer.xr.isPresenting && room.visible && introDone && reveal === null;
   for (const id in anchors){
     const a = anchors[id], el = a.el;
+    if (byId[id].at !== currentPlace){ el.classList.remove('on'); el.style.visibility = 'hidden'; continue; }
     v3.copy(a).applyMatrix4(room.matrixWorld).project(camera);
     const inView = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
     el.classList.toggle('on', show && inView);
@@ -668,6 +970,24 @@ function flyTo(anchor){
   const pos = tgt.clone().addScaledVector(dir, dist); pos.y = Math.max(pos.y, tgt.y + .55);
   fly = { t:0, p0:camera.position.clone(), p1:pos, q0:controls.target.clone(), q1:tgt };
 }
+function homeView(){
+  const phone = stage.clientWidth < 720;
+  return { pos: phone ? new THREE.Vector3(-1.9, 2.3, 5.8) : new THREE.Vector3(-1.5, 1.95, 4.4), target: new THREE.Vector3(0, .55, 0) };
+}
+function flyHome(instant=false){
+  const h = homeView();
+  if (instant){ fly = null; camera.position.copy(h.pos); controls.target.copy(h.target); controls.update(); return; }
+  fly = { t:0, p0:camera.position.clone(), p1:h.pos, q0:controls.target.clone(), q1:h.target };
+}
+function zoomOut(){ select(null); closePanel(); flyHome(); }
+const zoomBtn = document.getElementById('zoomout');
+zoomBtn.addEventListener('click', zoomOut);
+function updateZoomBtn(){
+  const h = homeView();
+  const zoomed = camera.position.distanceTo(controls.target) < h.pos.distanceTo(h.target) * .72 || controls.target.distanceTo(h.target) > .3;
+  const panelOpen = panel.classList.contains('open');
+  zoomBtn.classList.toggle('on', zoomed && introDone && !renderer.xr.isPresenting && !panelOpen && !fly && room.visible);
+}
 function stepFly(dt){
   if (!fly) return;
   fly.t = Math.min(1, fly.t + dt / .8);
@@ -680,7 +1000,7 @@ function stepFly(dt){
 /* picking */
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-const pickables = () => Object.values(itemGroups).flat();
+const pickables = () => itemsAt(currentPlace).flatMap(it => itemGroups[it.id] || []);
 function pickFromRay(){
   const hit = raycaster.intersectObjects(pickables(), true)[0];
   if (!hit) return null;
@@ -720,58 +1040,141 @@ function frameFor(open){
 }
 function openPanel(){ panel.classList.add('open'); frameFor(true); }
 function closePanel(){ panel.classList.remove('open'); frameFor(false); }
-document.getElementById('pclose').addEventListener('click', () => { select(null); closePanel(); });
+document.getElementById('pclose').addEventListener('click', () => { const wasItem = !!selected; select(null); closePanel(); if (wasItem) flyHome(); });
 
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+function buyLabel(it){ return `Buy from ${it.seller || it.maker}`; }
+function whereLine(it){ return it.line || `Made in ${it.town}`; }
 function showItem(id){
   const it = byId[id];
-  ptitle.innerHTML = `<h2>${it.name}<span class="ja">${it.ja}</span></h2>`;
-  const initials = it.craft.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  ptitle.innerHTML = `<h2>${esc(it.name)}<span class="ja">${esc(it.ja)}</span></h2>`;
+  const initials = it.maker.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '・';
+  const where = esc(whereLine(it));
   pbody.innerHTML = `
-    <span class="chip">Sample item · demo data</span>
+    <span class="chip real">Real product · the 3D model is a stand-in</span>
     <div class="maker"><div class="avatar" style="background:${it.color}">${initials}</div>
-      <div><b>${it.maker} · ${it.craft}</b><span>${it.place} · ${it.km} km from this room</span></div></div>
-    <p class="story">${it.story}</p>
+      <div><b>${esc(it.maker)}</b><span>${where}</span></div></div>
+    <p class="story">${esc(it.story)}</p>
     <dl class="facts">
-      <dt>Made from</dt><dd>${it.material}</dd>
-      <dt>Time to make</dt><dd>${it.time}</dd>
-      <dt>Made in</dt><dd>${it.place}</dd>
+      ${it.material ? `<dt>Made from</dt><dd>${esc(it.material)}</dd>` : ''}
+      <dt>Sold by</dt><dd>${esc(it.seller || it.maker)}</dd>
+      <dt>Sold on</dt><dd>${esc(it.src)}</dd>
     </dl>
-    <div class="price"><b>${yen(it.price)}</b><span>incl. tax</span></div>
-    <p class="ships">${it.ships}</p>
-    <button class="btn primary wide" id="add">${cart.includes(id) ? 'In your ship-home list ✓' : 'Add to ship-home list'}</button>`;
+    ${it.price ? `<div class="price"><b>${yen(it.price)}</b><span>${it.per ? esc(it.per) + ', ' : ''}on the shop's page, checked ${CHECKED}</span></div>` : ''}
+    ${it.ships ? `<p class="ships">${esc(it.ships)}</p>` : ''}
+    <div class="stack">
+      <a class="btn primary wide" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(buyLabel(it))} ↗</a>
+      <button class="btn wide" id="add">${cart.includes(id) ? 'Saved ✓' : 'Save for later'}</button>
+    </div>
+    <p class="src">Opens the shop's own page. Prices and stock can change.</p>`;
+  ptitle.parentElement.querySelector('.zo')?.remove();
+  const zo = document.createElement('button'); zo.className = 'zo'; zo.textContent = 'Zoom out';
+  zo.addEventListener('click', zoomOut); ptitle.after(zo);
   pbody.querySelector('#add').addEventListener('click', () => {
-    if (!cart.includes(id)) { cart.push(id); updateCart(); toast(`${it.name} added`); showItem(id); }
+    if (!cart.includes(id)) { cart.push(id); updateCart(); toast(`Saved: ${it.name}`); showItem(id); }
   });
   openPanel();
 }
+function clearZo(){ document.querySelector('.phead .zo')?.remove(); }
 function showList(){
-  select(null);
-  ptitle.innerHTML = `<h2>Items in this room<span class="ja">この部屋にあるもの</span></h2>`;
-  pbody.innerHTML = `<span class="chip">Sample items · demo data</span><ul class="list">${ITEMS.map(it =>
-    `<li><button data-id="${it.id}"><span class="num">${byId[it.id].n}</span><span>${it.name}<small>${it.maker} · ${it.place}</small></span><span class="r">${yen(it.price)}</span></button></li>`).join('')}</ul>`;
+  select(null); clearZo();
+  if (!placeById[currentPlace]){ ptitle.innerHTML = `<h2>Items here<span class="ja">ここにあるもの</span></h2>`;
+    pbody.innerHTML = `<p class="empty">Item tags on your own scans come in a later version.</p>`; openPanel(); return; }
+  const P = placeById[currentPlace];
+  ptitle.innerHTML = `<h2>Items in ${esc(P.name)}<span class="ja">ここにあるもの</span></h2>`;
+  pbody.innerHTML = `<span class="chip real">Real products · stand-in 3D models</span><ul class="list">${itemsAt(currentPlace).map(it =>
+    `<li><button data-id="${it.id}"><span class="num">${byId[it.id].n}</span><span>${esc(it.name)}<small>${esc(it.maker)} · ${esc(it.line ? (it.seller || '') : it.town)}</small></span><span class="r">${it.price ? yen(it.price) : ''}</span></button></li>`).join('')}</ul>`;
   pbody.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => select(b.dataset.id, { fly:true })));
   openPanel();
 }
 function showCart(){
-  select(null);
-  ptitle.innerHTML = `<h2>Ship-home list<span class="ja">お届けリスト</span></h2>`;
-  if (!cart.length){ pbody.innerHTML = `<p class="empty">Nothing yet. Tap a dot in the room and add what you like.</p>`; openPanel(); return; }
-  const total = cart.reduce((s, id) => s + byId[id].price, 0);
-  pbody.innerHTML = `<ul class="list">${cart.map(id =>
-    `<li><button data-id="${id}"><span class="num">${byId[id].n}</span><span>${byId[id].name}<small>${byId[id].ships}</small></span><span class="r">${yen(byId[id].price)}</span></button></li>`).join('')}</ul>
-    <div class="total"><span>Total</span><span>${yen(total)}</span></div>
-    <button class="btn primary wide" id="checkout">Ship to my home</button>
-    <p class="note">Demo only. No order is placed. In the real service each maker ships direct and the stay earns a share.</p>`;
-  pbody.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => select(b.dataset.id, { fly:true })));
-  pbody.querySelector('#checkout').addEventListener('click', () => toast('Demo only: no order placed'));
+  select(null); clearZo();
+  ptitle.innerHTML = `<h2>Saved items<span class="ja">保存したもの</span></h2>`;
+  if (!cart.length){ pbody.innerHTML = `<p class="empty">Nothing saved yet. Tap a dot in any place and press "Save for later".</p>`; openPanel(); return; }
+  const groups = PLACES.map(P => ({ P, ids: cart.filter(id => byId[id].at === P.id) })).filter(g => g.ids.length);
+  pbody.innerHTML = groups.map(({ P, ids }) => `<p class="group">${esc(P.name)} · ${esc(P.town)}</p><ul class="list">${ids.map(id =>
+    `<li class="row"><button data-id="${id}"><span class="num">${byId[id].n}</span><span>${esc(byId[id].name)}<small>${esc(byId[id].maker)}</small></span></button><a class="buy" href="${esc(byId[id].url)}" target="_blank" rel="noopener">Buy ↗</a></li>`).join('')}</ul>`).join('') +
+    `<p class="note">Saved items are kept only until you close this page. Each Buy button opens the shop's own page, on its site or on Rakuten.</p>`;
+  pbody.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => goToItem(b.dataset.id)));
   openPanel();
+}
+function goToItem(id){
+  if (byId[id].at !== currentPlace){ setPlace(byId[id].at, { reveal:false }); }
+  select(id, { fly:true });
+}
+
+/* my places */
+const thumbs = {};
+function makeThumbs(){
+  const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
+  const keep = { pos:camera.position.clone(), target:controls.target.clone(), aspect:camera.aspect, clipC:clip.constant, fx:scanFx.visible, vis:Object.fromEntries(Object.entries(places).map(([k, g]) => [k, g.visible])), room:room.visible };
+  const scanVis = scans.map(sc => sc.obj.visible);
+  camera.clearViewOffset(); clip.constant = 10; scanFx.visible = false; room.visible = true;
+  scans.forEach(sc => sc.obj.visible = false);
+  renderer.setPixelRatio(1); renderer.setSize(312, 204, false);
+  camera.aspect = 312 / 204; camera.updateProjectionMatrix();
+  const dots = []; for (const id in anchors) dots.push(anchors[id].el);
+  for (const P of PLACES){
+    if (thumbs[P.id]) continue;
+    for (const k in places) places[k].visible = k === P.id;
+    camera.position.set(-1.6, 1.8, 4.0); camera.lookAt(0, .7, 0);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    thumbs[P.id] = renderer.domElement.toDataURL('image/jpeg', .82);
+  }
+  for (const k in places) places[k].visible = keep.vis[k];
+  scans.forEach((sc, i) => sc.obj.visible = scanVis[i]);
+  room.visible = keep.room; clip.constant = keep.clipC; scanFx.visible = keep.fx;
+  renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false);
+  camera.aspect = keep.aspect; camera.position.copy(keep.pos); controls.target.copy(keep.target); camera.updateProjectionMatrix(); controls.update();
+  renderer.shadowMap.needsUpdate = true;
+  if (panel.classList.contains('open')) frameFor(true);
+}
+function showPlaces(){
+  select(null); clearZo(); hideWelcome();
+  makeThumbs();
+  ptitle.innerHTML = `<h2>My places<span class="ja">訪れた場所</span></h2>`;
+  const entries = [
+    ...PLACES.map(P => ({ id:P.id, name:P.name, sub:`${P.kind} · ${P.town}`, n:itemsAt(P.id).length, img:thumbs[P.id] })),
+    ...scans.map(sc => ({ id:sc.id, name:sc.name, sub:'Your own scan', n:0, img:null })),
+  ];
+  pbody.innerHTML = `<p class="lead">Places you shopped in, saved in 3D. Open one to walk through it again and buy from the shops that sell the things in it.</p>
+    <ul class="places">${entries.map(e => `<li><button data-place="${e.id}" class="${e.id === currentPlace ? 'here' : ''}">
+      ${e.img ? `<img src="${e.img}" alt="">` : '<span class="ph">+</span>'}
+      <span><b>${esc(e.name)}</b><small>${esc(e.sub)}</small><small>${e.n ? e.n + ' items tagged' : 'No item tags yet'}${e.id === currentPlace ? ' · <span class="now">You are here</span>' : ''}</small></span></button></li>`).join('')}
+      <li><button id="addplace"><span class="ph">+</span><span><b>Add a place</b><small>Load a 3D scan (.glb), for example from a phone scan app like Polycam or Scaniverse.</small></span></button></li></ul>
+    <p class="note">Both places here are made up and built by hand, not scanned. The items are real products. 7 of the 15 are made in or near Hakodate, the rest elsewhere in Hokkaido and Japan. In the demo shop, each Buy button goes to the shop that really sells the item. In real use, it would go to the shop you visited.</p>`;
+  pbody.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', () => { setPlace(b.dataset.place); closePanel(); }));
+  pbody.querySelector('#addplace').addEventListener('click', () => fileIn.click());
+  openPanel();
+}
+let currentPlace = 'stay';
+let reveal = null;
+function setPlace(id, { reveal:animate = true } = {}){
+  select(null); closePanel(); hideWelcome();
+  currentPlace = id;
+  for (const k in places) places[k].visible = k === id;
+  for (const sc of scans) sc.obj.visible = sc.id === id;
+  room.visible = !!places[id];
+  const P = placeById[id], sc = scans.find(x => x.id === id);
+  document.getElementById('where').textContent = P ? `${P.name} · ${P.town}` : `Your scan · ${sc?.name || ''}`;
+  for (const k in markers) markers[k].visible = renderer.xr.isPresenting && room.visible && byId[k].at === id;
+  flyHome(true);
+  renderer.shadowMap.needsUpdate = true;
+  if (animate && P && !reduce){ reveal = 0; scanLabel.textContent = `Opening ${P.name}`; scanLabel.style.opacity = 1; }
+  history.replaceState(null, '', id === 'stay' ? location.pathname + location.search : '#place=' + id);
 }
 function updateCart(){ document.getElementById('cart-count').textContent = cart.length; }
 let toastT;
 function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1800); }
 document.getElementById('btn-items').addEventListener('click', showList);
 document.getElementById('btn-cart').addEventListener('click', showCart);
-addEventListener('keydown', e => { if (e.key === 'Escape') { select(null); closePanel(); } });
+document.getElementById('btn-places').addEventListener('click', showPlaces);
+addEventListener('keydown', e => { if (e.key === 'Escape') { const wasItem = !!selected; select(null); closePanel(); if (wasItem) flyHome(); } });
+const welcome = document.getElementById('welcome');
+function hideWelcome(){ welcome.classList.remove('on'); }
+document.getElementById('w-look').addEventListener('click', hideWelcome);
+document.getElementById('w-places').addEventListener('click', showPlaces);
 
 /* ------------------------------------------------------------------ AR / VR */
 // Both hands, a visible ray with a cursor, big hit areas, numbered markers,
@@ -839,23 +1242,25 @@ const card = makePanel(.62, .46, 1240, (g, W, H) => {
   g.save(); rr(g, 0, 0, W, H, 44); g.clip(); g.fillStyle = it.color; g.fillRect(0, 0, W, 16); g.restore();
   g.fillStyle = '#0b0b0b'; g.font = `700 62px ${FONT}`; g.fillText(it.name, 64, 118);
   g.fillStyle = '#898781'; g.font = `36px ${FONT}`; g.fillText(it.ja, 64, 170);
-  g.font = `700 26px ${FONT}`; const chip = 'SAMPLE ITEM · DEMO DATA', cw = g.measureText(chip).width + 36;
-  rr(g, 64, 196, cw, 44, 22); g.fillStyle = '#fdf1d2'; g.fill(); g.fillStyle = '#8a6200'; g.fillText(chip, 82, 228);
-  g.fillStyle = '#0b0b0b'; g.font = `700 34px ${FONT}`; g.fillText(`${it.maker} · ${it.craft}`, 64, 300);
-  g.fillStyle = '#52514e'; g.font = `30px ${FONT}`; g.fillText(`${it.place} · ${it.km} km from this room`, 64, 344);
+  g.font = `700 26px ${FONT}`; const chip = 'REAL PRODUCT · STAND-IN 3D MODEL', cw = g.measureText(chip).width + 36;
+  rr(g, 64, 196, cw, 44, 22); g.fillStyle = '#e3f3e3'; g.fill(); g.fillStyle = '#006400'; g.fillText(chip, 82, 228);
+  g.fillStyle = '#0b0b0b'; g.font = `700 34px ${FONT}`; wrap(g, it.maker, 64, 300, W - 128, 40, 1);
+  g.fillStyle = '#52514e'; g.font = `30px ${FONT}`; g.fillText(whereLine(it), 64, 344);
   g.fillStyle = '#0b0b0b'; g.font = `36px ${FONT}`;
   let y = wrap(g, it.story, 64, 416, W - 128, 50, 3) + 14;
-  for (const [k, v] of [['Made from', it.material], ['Time to make', it.time]]){
+  for (const [k, v] of [['Made from', it.material || '-'], ['Sold by', it.seller || it.maker]]){
     g.fillStyle = '#898781'; g.font = `30px ${FONT}`; g.fillText(k, 64, y);
     g.fillStyle = '#0b0b0b'; wrap(g, v, 300, y, W - 364, 40, 1); y += 46;
   }
-  g.font = `700 56px ${FONT}`; g.fillText(yen(it.price), 64, 704);
-  const pw = g.measureText(yen(it.price)).width;
-  g.fillStyle = '#898781'; g.font = `28px ${FONT}`; g.fillText('incl. tax', 64 + pw + 18, 704);
-  g.fillStyle = '#52514e'; wrap(g, it.ships, 64, 752, W - 128, 36, 1);
+  if (it.price){
+    g.font = `700 56px ${FONT}`; g.fillText(yen(it.price), 64, 704);
+    const pw = g.measureText(yen(it.price)).width;
+    g.fillStyle = '#898781'; g.font = `28px ${FONT}`; g.fillText("on the shop's page", 64 + pw + 18, 704);
+  }
+  g.fillStyle = '#52514e'; g.font = `28px ${FONT}`; wrap(g, 'Save it, and the buy link waits in Saved items.', 64, 752, W - 128, 36, 1);
   const inList = cart.includes(selected);
   return [
-    { id:'add', label: inList ? `In your list ✓  (${cart.length})` : 'Add to ship-home list', kind:'primary', x:64, y:796, w:720, h:92 },
+    { id:'add', label: inList ? `Saved ✓  (${cart.length})` : 'Save for later', kind:'primary', x:64, y:796, w:720, h:92 },
     { id:'close', label:'Close', x:808, y:796, w:368, h:92 },
   ];
 }, id => {
@@ -872,10 +1277,11 @@ function hideCard(){ card.visible = false; }
 /* welcome + help */
 const helpPanel = makePanel(.72, .44, 1440, (g, W, H) => {
   rr(g, 0, 0, W, H, 48); g.fillStyle = '#fcfcfb'; g.fill();
-  g.fillStyle = '#0b0b0b'; g.font = `700 60px ${FONT}`; g.fillText('Room 203 · demo room', 72, 120);
-  g.fillStyle = '#898781'; g.font = `32px ${FONT}`; g.fillText('Stay Local prototype. Every item and maker here is a sample.', 72, 172);
+  const P = placeById[currentPlace];
+  g.fillStyle = '#0b0b0b'; g.font = `700 60px ${FONT}`; g.fillText(P ? `${P.name} · ${P.town}` : 'Your scan', 72, 120);
+  g.fillStyle = '#898781'; g.font = `32px ${FONT}`; g.fillText(P ? 'A made-up place, built by hand. The items are real products.' : 'Your own scan. Item tags on scans come later.', 72, 172);
   const lines = [
-    'Point at a blue number or an item. Pull the trigger to see its story.',
+    'Point at a blue number or an item. Pull the trigger to see it and save it.',
     'Point at the floor. Pull the trigger to move there.',
     'Push the thumbstick left or right to turn.',
     'Using your hands? Pinch your thumb and finger instead of the trigger.',
@@ -914,14 +1320,14 @@ for (const it of ITEMS){
     new THREE.MeshBasicMaterial({ map:markerTex(byId[id].n, '#2a78d6'), transparent:true, toneMapped:false }));
   m.userData.tex = [m.material.map, markerTex(byId[id].n, '#e8603c')];
   m.position.copy(anchors[id]).y += .04; m.renderOrder = 5; m.visible = false;
-  const hit = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 8), hitMat); hit.userData.itemId = id; m.add(hit); xrHits.push(hit);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 8), hitMat); hit.userData.itemId = id; hit.userData.at = it.at; m.add(hit); xrHits.push(hit);
   room.add(m); markers[id] = m;
   // a generous box around each piece, so small things are easy to hit
   for (const grp of itemGroups[id]){
     const b = new THREE.Box3().setFromObject(grp).expandByScalar(.04);
     const size = b.getSize(new THREE.Vector3()).max(new THREE.Vector3(.18, .18, .18));
     const proxy = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), hitMat);
-    proxy.position.copy(b.getCenter(new THREE.Vector3())); proxy.userData.itemId = id;
+    proxy.position.copy(b.getCenter(new THREE.Vector3())); proxy.userData.itemId = id; proxy.userData.at = it.at;
     room.add(proxy); xrHits.push(proxy);
   }
 }
@@ -966,7 +1372,7 @@ function aim(c){
     const h = raycaster.intersectObject(p, false)[0];
     if (h){ const id = buttonAt(p, h.uv); return { type: id ? 'button' : 'panel', panel:p, id, point:h.point, dist:h.distance }; }
   }
-  const list = room.visible ? xrHits : [];
+  const list = room.visible ? xrHits.filter(h => h.userData.at === currentPlace) : [];
   const h = raycaster.intersectObjects(xrMode === 'immersive-vr' ? [...list, floorHit] : list, false)[0];
   if (h && h.object.userData.floor) return { type:'floor', point:h.point, dist:h.distance };
   if (h) return { type:'item', id:h.object.userData.itemId, point:h.point, dist:h.distance };
@@ -1075,7 +1481,7 @@ renderer.xr.addEventListener('sessionstart', () => {
   scanFx.visible = false; clip.constant = 10;
   closePanel(); camera.clearViewOffset();
   renderer.shadowMap.needsUpdate = true;
-  for (const id in markers) markers[id].visible = room.visible;
+  for (const id in markers) markers[id].visible = room.visible && byId[id].at === currentPlace;
   if (xrMode === 'immersive-ar'){
     scene.background = null;
     room.scale.setScalar(.12); room.position.set(0, -.45, -.9);
@@ -1120,7 +1526,7 @@ async function setupXR(mode, btn, label){
       : 'VR needs a headset browser with WebXR, like Meta Quest.';
     return;
   }
-  btn.title = mode === 'immersive-ar' ? 'Place a small model of the room on a table near you' : 'Open the room in VR';
+  btn.title = mode === 'immersive-ar' ? 'Place a small model of this place on a table near you' : 'Open this place in VR';
   btn.addEventListener('click', async () => {
     if (renderer.xr.isPresenting){ renderer.xr.getSession().end(); return; }
     const opts = mode === 'immersive-ar'
@@ -1146,31 +1552,26 @@ async function setupXR(mode, btn, label){
 setupXR('immersive-ar', document.getElementById('btn-ar'), 'AR');
 setupXR('immersive-vr', document.getElementById('btn-vr'), 'VR');
 
-/* ------------------------------------------------------------------ load your own scan */
+/* ------------------------------------------------------------------ add a place from your own scan */
 const loader = new GLTFLoader();
-let userScan = null;
-const scanBtn = document.getElementById('btn-scan');
+const scans = [];
 const fileIn = document.getElementById('file');
-scanBtn.addEventListener('click', () => {
-  if (userScan){ scene.remove(userScan); userScan = null; room.visible = true; renderer.shadowMap.needsUpdate = true; scanBtn.textContent = 'Load a room scan';
-    document.querySelector('.brand span').textContent = 'Room 203 · demo room'; return; }
-  fileIn.click();
-});
 fileIn.addEventListener('change', async () => {
   const f = fileIn.files[0]; if (!f) return;
   const buf = await f.arrayBuffer();
   loader.parse(buf, '', gltf => {
-    userScan = gltf.scene;
-    const b = new THREE.Box3().setFromObject(userScan), size = b.getSize(new THREE.Vector3());
+    const obj = gltf.scene;
+    const b = new THREE.Box3().setFromObject(obj), size = b.getSize(new THREE.Vector3());
     const s = 4.5 / Math.max(size.x, size.z, .01);
-    userScan.scale.setScalar(s);
-    const b2 = new THREE.Box3().setFromObject(userScan), c = b2.getCenter(new THREE.Vector3());
-    userScan.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
-    userScan.traverse(o => { if (o.isMesh){ o.castShadow = o.receiveShadow = true; } });
-    scene.add(userScan); room.visible = false; select(null); closePanel(); renderer.shadowMap.needsUpdate = true;
-    scanBtn.textContent = 'Back to demo room';
-    document.querySelector('.brand span').textContent = `Your scan · ${f.name}`;
-    toast('Scan loaded. Item tags come in the next version.');
+    obj.scale.setScalar(s);
+    const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(new THREE.Vector3());
+    obj.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
+    obj.traverse(o => { if (o.isMesh){ o.castShadow = o.receiveShadow = true; } });
+    const id = 'scan' + (scans.length + 1);
+    scans.push({ id, name: f.name.replace(/\.glb$/i, ''), obj });
+    scene.add(obj);
+    setPlace(id, { reveal:false });
+    toast('Added to My places. Item tags on your own scans come later.');
   }, () => toast('Could not read that file. Try a .glb export.'));
   fileIn.value = '';
 });
@@ -1187,9 +1588,12 @@ function finishIntro(){
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;  // the room does not move, so draw shadows once
   scanLabel.style.opacity = 0; hint.style.opacity = 1;
   setTimeout(() => hint.style.opacity = .0, 9000);
-  const m = location.hash.match(/item=(\w+)/);
-  if (m && byId[m[1]]) select(m[1], { fly:true });
+  const m = location.hash.match(/item=(\w+)/), pl = location.hash.match(/place=(\w+)/);
+  if (m && byId[m[1]]) goToItem(m[1]);
+  else if (pl && placeById[pl[1]]) setPlace(pl[1], { reveal:false });
   else if (location.hash === '#items') showList();
+  else if (location.hash === '#places') showPlaces();
+  else if (!params.has('nowelcome')) welcome.classList.add('on');
 }
 if (!INTRO) finishIntro();
 
@@ -1210,13 +1614,21 @@ renderer.setAnimationLoop(() => {
     const k = Math.min(1, introT / INTRO);
     const y = -.05 + k * (RH + .2);
     clip.constant = y; scanFx.position.y = y;
-    scanLabel.textContent = `Loading demo room ${Math.round(k * 100)}%`;
+    scanLabel.textContent = `Opening ${placeById[currentPlace]?.name || 'the place'} ${Math.round(k * 100)}%`;
     if (k >= 1) finishIntro();
   }
+  if (reveal !== null){
+    reveal += dt;
+    const k = Math.min(1, reveal / 1.3);
+    renderer.shadowMap.autoUpdate = true;
+    clip.constant = -.05 + k * (RH + .2); scanFx.visible = true; scanFx.position.y = clip.constant;
+    if (k >= 1){ reveal = null; clip.constant = 10; scanFx.visible = false; scanLabel.style.opacity = 0; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; }
+  }
   stepFly(dt);
+  updateZoomBtn();
   if (!renderer.xr.isPresenting){ controls.update(); }
   else xrTick(dt);
-  lampLight.intensity = 1.5 + Math.sin(performance.now() / 700) * .05;
+  if (currentPlace === 'stay') lampLight.intensity = 1.5 + Math.sin(performance.now() / 700) * .05;
   renderer.render(scene, camera);
   placeDots();
 });

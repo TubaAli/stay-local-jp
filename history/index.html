@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project History</title>
-<meta name="description" content="Tuba Ali's project history for Fall 2026: from shops in Akita to Stay Local.">
+<meta name="description" content="Tuba Ali's project history for Fall 2026: from a weekly build log about small shops to Stay Local.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -38,7 +38,7 @@
   .goal{margin-top:18px;font-size:1.1rem;color:var(--ink);border-left:3px solid var(--orange);padding-left:12px}
 
   /* timeline */
-  .line{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:26px 0 4px;position:relative}
+  .line{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:26px 0 4px;position:relative}
   .line::before{content:"";position:absolute;left:6px;right:6px;top:6px;height:2px;background:var(--hairline)}
   .line li{position:relative;padding:22px 10px 0 0;font-size:.82rem;line-height:1.45}
   .line li::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--page);border:2px solid var(--muted)}
@@ -60,17 +60,17 @@
 
   @media print{
     :root{--page:#fff;--ink:#000;--ink-2:#222;--muted:#666;--hairline:#ccc}
-    @page{size:A4;margin:14mm 15mm}
-    body{font-size:9.6pt;line-height:1.48}
+    @page{size:A4;margin:12mm 14mm}
+    body{font-size:9.3pt;line-height:1.42}
     main{max-width:none;padding:0}
     h1{font-size:20pt}
-    h2{font-size:11.5pt;margin:11px 0 3px}
+    h2{font-size:11pt;margin:9px 0 2px}
     .goal{margin-top:8px;font-size:10.5pt}
-    .line{margin:12px 0 0}
-    .line li{font-size:8pt;padding-top:18px}
+    .line{margin:10px 0 0}
+    .line li{font-size:8pt;padding-top:17px;line-height:1.35}
     p+p{margin-top:4px}
     ul.plan li+li{margin-top:2px}
-    footer{margin-top:12px;padding-top:6px;font-size:8.5pt}
+    footer{margin-top:6px;padding-top:4px;font-size:8pt}
     a{text-decoration:none}
   }
 </style>
@@ -79,40 +79,44 @@
   <h1>Project history</h1>
   <p class="meta"><span>Tuba Ali</span> · <span>Henkaku Center, Chiba Institute of Technology</span> · <span>Fall 2026</span></p>
   <p class="goal">My goal has stayed the same since before this course: help local communities thrive.</p>
+  <p>My final project is Stay Local. Each small shop is scanned in 3D once. You save the shops you visit, walk through them again later in the app, and buy from the shop. No shop or shopper has tried it yet.</p>
 
   <ol class="line" aria-label="Timeline">
-    <li><span class="d">9 Oct</span>Chose a problem: local businesses competing alone</li>
-    <li><span class="d">14 Oct to 4 Nov</span>Builds 01 to 04: shops working together</li>
-    <li><span class="d">11 Nov to 9 Dec</span>Builds 05 to 09: Order the Shop</li>
-    <li class="now"><span class="d">7 to 8 Dec</span>Back to Stay Local, first sketched in Aug: new slides and a 3D room</li>
+    <li><span class="d">21 Oct</span>Build 02: SpotOn, small shops find each other</li>
+    <li><span class="d">2 Dec</span>Rehearsal: my mentor says pick one thing</li>
+    <li><span class="d">7 to 8 Dec</span>Stay Local: a 3D guest room (first sketched 20 Aug)</li>
+    <li class="now"><span class="d">8 Dec</span>Small pivot: save any small place you shop in</li>
+    <li><span class="d">9 Dec</span>Build 09: Order the Shop, my last weekly build</li>
   </ol>
 
-  <h2>Where I started</h2>
-  <p>In 10 interviews in Yokote, Akita, and in five small firms during an AI Sprint, I kept seeing the same thing: rural businesses that could help each other fight decline one by one. I care because I believe residents and the people who support them have to lead a town's revival. My first question was: when do small rural businesses that share visitors do better together than alone? My first step was a public build log at <a href="https://tuba.chibatech.dev/">tuba.chibatech.dev</a>, one build a week.</p>
+  <h2>Background: my build log</h2>
+  <p>In 10 interviews in Yokote, Akita, and with five small firms during an AI Sprint, I kept seeing rural businesses that could help each other, but each fought decline alone. So this semester I posted one build a week at <a href="https://tuba.chibatech.dev/">tuba.chibatech.dev</a>. Two builds mattered most.</p>
+  <p><strong><a href="https://tuba.chibatech.dev/builds/oct21/">Build 02</a> (21 Oct): SpotOn.</strong> Small shops post their story and photo, and other businesses nearby can ask them first to work together. Classmates found my two app names unclear and said towns already run visitor maps and coupons without much success. What they liked most was seeing which businesses were interested in their own. So I dropped the second app, an AI assistant, and kept SpotOn for owners.</p>
+  <p><strong><a href="https://tuba.chibatech.dev/builds/dec09/">Build 09</a> (9 Dec): Order the Shop.</strong> Before signing a lease, someone opening a shop sends a paper flyer to the homes nearby and asks what they would buy. At the 2 Dec rehearsal of Build 08, one tester asked if people would really pay ahead, and my mentor said: pick one thing and do it well. So in Build 09 paying ahead became optional, and the build goes deep on the flyer and the loan plan. The flyer test results are not in yet.</p>
 
-  <h2>Turning points</h2>
-  <p><strong>Builds 01 to 04: shops working together.</strong> Build 01 had two app mocks: a shared AI assistant for visitors, and SpotOn, where neighbouring shops team up. Feedback was that the names were unclear and that towns already run visitor maps and coupons without much success, so I kept only SpotOn. On Build 03, classmates and the teacher said locals don't need a night at a guesthouse. So in Build 04, visitors and hometown tax donors became the buyers.</p>
-  <p><strong>Builds 05 to 09: Order the Shop.</strong> Reviewers kept asking who pays, so Build 05 started from the money: people back the shop they want in their town before it opens. Three people tested Build 06 and found it unclear who does what. Build 08 followed one person in one town with a one-minute tutorial. At the 2 Dec rehearsal all three testers understood it, but only one reached the loan plan alone. One asked if people would really pay ahead. So in Build 09 paying ahead is optional, and the test is a paper flyer with a reply slip, planned for 10 people.</p>
-  <p><strong>December: back to Stay Local.</strong> On 7 Dec I listed six ideas with Claude, including Stay Local, which I first sketched in August. Claude ranked another idea higher. I chose Stay Local because it is closest to my goal, and Build 04 was already near it: a stay and a nearby shop sharing guests. In Stay Local, small stays fill their rooms with goods from nearby makers. Guests use them, read each item's story and can have it shipped home. The stay gets a share of each sale. I remade the slides as a proposal for a 90-day pilot at T9 HAKODATE, and built a 3D demo room with sample makers that works on a phone or in VR. My own try in VR was a little hard to use, so I had the controls rebuilt. No stay, maker or guest has given feedback on Stay Local yet.</p>
+  <h2>Stay Local</h2>
+  <p><strong>Why.</strong> I first sketched Stay Local as a pitch deck on 20 Aug. On 7 Dec I listed six ideas with Claude for the final. Claude ranked another idea higher. I chose Stay Local because it is closest to my goal.</p>
+  <p><strong>First version (7 to 8 Dec).</strong> Slides and a 3D guest room in Hakodate. You tap an item and read its maker's story. All the makers were made up.</p>
+  <p><strong>What changed it (8 Dec).</strong> When I tried the VR, it was hard to use, so the controls were rebuilt (tested only in an emulator). When I zoomed in on an item, I could not get back to the whole room, so I added a Zoom out button. I asked for real products, so every item now links to the shop that sells it.</p>
+  <p><strong>A small pivot.</strong> This came from me, not from users. I want every shop I visited in person to be in the app, so I can go back and shop there like in the real shop. A guest room is now one kind of place among many: shops, markets and studios, in towns and cities. I call this experiential shopping. I kept the name Stay Local for now.</p>
 
   <h2>How I worked with AI</h2>
-  <p>I built my prototypes with Claude Code, from the weekly builds to the Stay Local room. I decided what to build and what to cut. Claude wrote the code, looked up market numbers and tested the VR room in a headset emulator. Reviewers said my Build 03 page read as if AI wrote it. I now keep rules: plain short words, and three different AI models check every final text for mistakes. In the products I keep AI out of what people must own: in Order the Shop, no AI writes the loan plan.</p>
+  <p>I built Stay Local with Claude Code. I set the direction and chose what to keep and cut. Claude wrote the code, found the product links, drafted the slide text and the Japanese, and tested the VR in an emulator. Reviewers once told me a page of mine read as if AI wrote it. I now keep rules: plain, short words, and three AI models check every final text. AI made building fast. That made it easy to build before testing with people.</p>
 
-  <h2>How my thinking changed</h2>
-  <p>At the start I thought the hard part was the idea and its features. Now I think it is finding out, early and cheaply, whether real people will act: reply, pay or order. A survey tells me what people say. A flyer with a reply slip tells me who replies. Stay Local does not follow this yet. AI made building fast, so I built a 3D room before talking to a single stay or maker.</p>
+  <h2>What I learned</h2>
+  <p>In each weekly build I named one question, its biggest risk, a test and a kill signal. The course guide pushed me to count what people did, not only what they said, and to keep dead ends in the story. Stay Local breaks some of this. I built the whole 3D room before any stay or shop saw it, and the pivot widened the idea right after my mentor said to pick one thing. So the pilot stays in one town. The biggest risk is the one classmates named in Build 02: towns already have visitor tools that people do not use. I used to think the hard part was the idea. Now I think it is getting real people to act early, and I have not done that yet for Stay Local.</p>
 
   <h2>Next 90 days</h2>
   <ul class="plan">
-    <li><strong>Weeks 1 to 4:</strong> show the slides to T9 HAKODATE and ask what share and breakage terms would work. If they say no, ask two other small stays. Meet a few Hakodate makers. Write down the number of orders that would make me stop.</li>
-    <li><strong>Weeks 5 to 13:</strong> start with one room and a few makers, then grow toward five rooms. Count story opens and orders, and talk to guests and makers every week.</li>
-    <li><strong>Order the Shop:</strong> read the flyer replies and decide if it continues.</li>
+    <li><strong>Weeks 1 to 4:</strong> ask one stay in Hakodate (T9 HAKODATE first) and 10 nearby shops to join. Scan each shop and tag what it sells. Stop if fewer than 2 shops join.</li>
+    <li><strong>Weeks 5 to 13:</strong> a QR code in each shop lets visitors save it. Count how many open a saved place again and tap Buy. Ask shops about orders. Talk to shops and visitors every week.</li>
   </ul>
 
   <footer>
     <span>Links</span>
+    <a href="../">Slides</a>
+    <a href="../prototype/">Prototype</a>
     <a href="https://tuba.chibatech.dev/">Build log</a>
-    <a href="../">Stay Local slides</a>
-    <a href="../prototype/">3D room prototype</a>
   </footer>
 </main>
 </body>

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stay Local Japan</title>
-<meta name="description" content="Pitch deck: guest rooms filled with local craft that guests can tap, learn about and ship home.">
+<meta name="description" content="Pitch deck: save the local places you shop in as 3D scenes, then walk through them again and buy from the shops.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -111,6 +111,21 @@
   .facts div{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(2.6rem,6vw,4.8rem);line-height:1}
   .facts span{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:500;font-size:clamp(.85rem,1.4vw,1.05rem);margin-top:.5rem;opacity:.9}
 
+  /* what changed */
+  .changes{display:flex;flex-direction:column;justify-content:center;gap:clamp(1rem,2.4vh,1.8rem);height:100%;padding:clamp(1.4rem,4vw,4rem) clamp(1.4rem,6vw,6rem);padding-bottom:clamp(4.6rem,10vh,6rem)}
+  .changes h2{font-size:clamp(1.7rem,3.6vw,3rem);margin-top:.4rem}
+  .rows{list-style:none;display:flex;flex-direction:column;border-top:1px solid var(--hairline)}
+  .rows li{display:grid;grid-template-columns:minmax(9rem,1fr) 2fr 2fr;gap:clamp(.8rem,2.4vw,2rem);align-items:baseline;padding:clamp(.7rem,1.8vh,1.2rem) 0;border-bottom:1px solid var(--hairline)}
+  .rows .who{font-size:clamp(.85rem,1.2vw,1rem);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  body.lang-ja .rows .who{letter-spacing:.04em}
+  .rows .heard{font-size:clamp(1.05rem,2vw,1.5rem);color:var(--ink-2)}
+  .rows .did{font-size:clamp(1.05rem,2vw,1.5rem);color:var(--ink);font-weight:700;padding-left:1.6rem;position:relative}
+  .rows .did::before{content:"";position:absolute;left:0;top:.62em;width:1rem;height:2px;background:var(--orange)}
+  .foot{margin-top:clamp(1rem,2.4vh,1.6rem);font-size:clamp(1rem,1.6vw,1.2rem);color:var(--ink-2)}
+  .bleed .copy .stage{margin-top:.8rem;font-size:clamp(.95rem,1.5vw,1.15rem);opacity:.85}
+  .mhead .lead{font-size:clamp(1rem,1.7vw,1.3rem);color:var(--ink-2);margin-top:.4rem}
+  .text .guess{font-size:clamp(.95rem,1.4vw,1.1rem);color:var(--ink-2);margin-top:.8rem}
+  .measure{margin-top:1.6rem;font-size:clamp(1rem,1.7vw,1.25rem);max-width:36em;opacity:.95}
   /* close */
   .close .copy a.cta{background:#fff;color:#0b0b0b;margin-top:1.4rem}
   .close .copy a.cta:hover{background:var(--blue);color:#fff}
@@ -144,6 +159,8 @@
     .mosaic figure{height:24vh}
     .duo section + section{border-left:0;border-top:1px solid var(--hairline)}
     .duo .pic{flex:none;height:28vh}
+    .changes{height:auto;min-height:100%;padding:1.6rem 1.3rem 6rem;justify-content:flex-start}
+    .rows li{grid-template-columns:1fr;gap:.3rem}
     .duo .words{padding:1.3rem 1.3rem 1.6rem}
     .duo section:last-child .words{padding-bottom:6rem}
     .credits{left:1.3rem;right:1.3rem;max-width:none;text-align:left;bottom:4.6rem}
@@ -153,128 +170,157 @@
 </style>
 
 <div class="deck" id="deck">
-
   <!-- 1 -->
   <section class="slide bleed active" aria-label="Title">
     <img src="img/hero.jpg" alt="Hakodate city and harbor seen from above at dusk">
     <div class="copy">
-      <p class="label"><span class="en">A proposal for T9 HAKODATE</span><span class="ja">T9 HAKODATE様へのご提案</span></p>
+      <p class="label"><span class="en">A proposal · Hakodate pilot</span><span class="ja">函館での試験運用のご提案</span></p>
       <h1>Stay Local</h1>
-      <p class="sub"><span class="en">Stay with local craft. Take it home.</span><span class="ja">泊まって、使って、持ち帰る。</span></p>
+      <p class="sub"><span class="en">Save the places you shop in. Shop them again from home.</span><span class="ja">訪れたお店を保存して、家からまた買い物。</span></p>
+      <p class="stage"><span class="en">For small local shops and the people who visit them. Idea stage, no partner yet.</span><span class="ja">地域の小さなお店と、そこを訪れる人のために。まだアイデア段階で、協力先はありません。</span></p>
     </div>
   </section>
-
   <!-- 2 -->
-  <section class="slide" aria-label="The gap">
+  <section class="slide" aria-label="The problem">
     <div class="split">
-      <div class="photo"><img src="img/hands.jpg" alt="Two people shaping a bowl on a potter's wheel"></div>
+      <div class="photo"><img src="img/market.jpg" alt="Shops and shoppers at the Hakodate morning market"></div>
       <div class="text">
-        <p class="label"><span class="en">The market</span><span class="ja">市場</span></p>
-        <div class="big"><span class="en">¥2.55<em>T</em></span><span class="ja">2.55<em>兆円</em></span></div>
-        <p class="cap"><span class="en">spent on shopping by visitors to Japan in 2025, all goods</span><span class="ja">2025年、訪日客の買い物代（全品目）</span></p>
-        <h2><span class="en">How much of it reaches the maker down the street?</span><span class="ja kp">そのうち、<wbr>近くの作り手に<wbr>届くのは？</span></h2>
-        <p class="src"><span class="en">Source: Japan Tourism Agency, 2025 preliminary estimate (Jan 2026)</span><span class="ja">出典：観光庁 インバウンド消費動向調査 2025年速報（2026年1月）</span></p>
+        <p class="label"><span class="en">The problem</span><span class="ja">課題</span></p>
+        <div class="big"><span class="en">550<em>M</em></span><span class="ja">5.5<em>億回</em></span></div>
+        <p class="cap"><span class="en">trips inside Japan by people who live here, 2025</span><span class="ja">2025年、日本に住む人の国内旅行（延べ）</span></p>
+        <h2><span class="en">After the trip, how do they buy from that small shop again?</span><span class="ja kp">旅のあと、<wbr>あの小さなお店から<wbr>どうやってまた買う？</span></h2>
+        <p class="guess"><span class="en">This is my guess. I have not tested it with shoppers yet.</span><span class="ja">これは私の仮説です。まだ買う人に確かめていません。</span></p>
+        <p class="src"><span class="en">Source: Japan Tourism Agency, travel and tourism spending survey, 2025 final figures (Apr 2026)</span><span class="ja">出典：観光庁 旅行・観光消費動向調査 2025年確報（2026年4月）</span></p>
       </div>
     </div>
   </section>
-
   <!-- 3 -->
   <section class="slide" aria-label="How it works">
     <div class="trio">
       <p class="head label"><span class="en">How it works</span><span class="ja">仕組み</span></p>
-      <figure><img src="img/wagashi.jpg" alt="Flower-shaped Japanese sweets on a wooden board"><figcaption><b>1</b><span class="en">Use it during your stay</span><span class="ja">泊まって使う</span></figcaption></figure>
-      <figure class="proto-crop"><img src="img/prototype.jpg" alt="The 3D room app showing a tea set and its maker's story"><figcaption><b>2</b><span class="en">Tap it in the app to see its story</span><span class="ja">アプリでタップして物語を見る</span></figcaption></figure>
-      <figure><img src="img/indigo.jpg" alt="Indigo-dyed cloth folded on shop shelves"><figcaption><b>3</b><span class="en">Buy it. It ships home.</span><span class="ja">買うと、自宅へ届く</span></figcaption></figure>
+      <figure><img src="img/potter.jpg" alt="A visitor watching a potter at the wheel in a small studio"><figcaption><b>1</b><span class="en">Visit a shop in person</span><span class="ja">お店を訪れる</span></figcaption></figure>
+      <figure class="proto-crop"><img src="img/prototype.jpg" alt="The app's list of saved places in 3D, with a guest room and a shop"><figcaption><b>2</b><span class="en">The shop is scanned in 3D once. You save it with a QR code.</span><span class="ja">お店は一度だけ3Dで撮影。QRコードで保存。</span></figcaption></figure>
+      <figure><img src="img/wagashi.jpg" alt="Japanese sweets on a plate"><figcaption><b>3</b><span class="en">Walk in again later. Buy from the shop.</span><span class="ja">あとでまた入って、お店から買う</span></figcaption></figure>
     </div>
   </section>
-
   <!-- 4 -->
-  <section class="slide" aria-label="The 3D room">
+  <section class="slide" aria-label="Prototype">
     <div class="proto">
-      <a class="shot" href="prototype/" aria-label="Open the 3D room prototype">
+      <a class="shot" href="prototype/" aria-label="Open the prototype">
         <div class="chrome"><i></i><i></i><i></i></div>
-        <img src="img/prototype.jpg" alt="3D guest room with numbered dots on each item and a panel showing a tea set's maker, story and price">
+        <img src="img/prototype-shop.jpg" alt="A 3D shop with numbered dots on each item and a panel with a real product and a button to buy it from the shop">
       </a>
       <div class="text">
         <p class="label"><span class="en">Prototype</span><span class="ja">プロトタイプ</span></p>
-        <h2><span class="en">Look around the room in 3D. Tap an item. Read its maker’s story.</span><span class="ja kp">3Dで部屋を見まわす。<wbr>物をタップ。<wbr>作り手の話を読む。</span></h2>
-        <a class="cta" href="prototype/"><span class="en">Open the 3D room</span><span class="ja">3Dの部屋を見る</span> →</a>
-        <p class="small"><span class="en">A demo room with sample makers. Not T9, and not a real scan yet. Works on phone and laptop. AR tabletop view on Android Chrome, VR on Meta Quest.</span><span class="ja">デモ用の部屋とサンプルの作り手です（T9ではなく、実際のスキャンでもありません）。スマホ・PCで動作。ARはAndroidのChrome（卓上表示）、VRはMeta Questで。</span></p>
+        <h2><span class="en">Your places in 3D. Tap an item. Buy it from the shop.</span><span class="ja kp">訪れた場所を3Dで。<wbr>物をタップ。<wbr>お店から買う。</span></h2>
+        <a class="cta" href="prototype/"><span class="en">Open the prototype</span><span class="ja">プロトタイプを見る</span> →</a>
+        <p class="small"><span class="en">Two made-up places in Hakodate, a guest room and a shop, built by hand, not scanned. The 15 items are real products with buy links. 7 are made in or near Hakodate. Works on phone and laptop. AR and VR are built but not yet tried on a real device.</span><span class="ja">函館の客室とお店。どちらも架空で、スキャンではなく手作りです。15の商品は実在し、購入ページにつながります。うち7つは函館とその周辺で作られた物。スマホとPCで動作。ARとVRも作りましたが、実機ではまだ試していません。</span></p>
       </div>
     </div>
   </section>
-
   <!-- 5 -->
-  <section class="slide" aria-label="Everything has a maker">
+  <section class="slide" aria-label="Any local place">
     <div class="mosaic">
-      <div class="mhead"><h2><span class="en">Everything in the room has a maker.</span><span class="ja kp">部屋のすべてに、<wbr>作り手がいる。</span></h2><p class="src"><span class="en">Example photos from outside Hakodate</span><span class="ja">写真はイメージ（函館以外）</span></p></div>
-      <figure><img src="img/potter.jpg" alt="A potter at the wheel with a visitor"><figcaption><span class="en">Pottery</span><span class="ja">陶芸</span></figcaption></figure>
-      <figure><img src="img/wagashi.jpg" alt="Flower-shaped Japanese sweets on a wooden board"><figcaption><span class="en">Sweets</span><span class="ja">和菓子</span></figcaption></figure>
-      <figure><img src="img/weaver.jpg" alt="A weaver working at a wooden loom"><figcaption><span class="en">Weaving</span><span class="ja">織物</span></figcaption></figure>
-      <figure><img src="img/indigo.jpg" alt="Indigo-dyed cloth on display in a shop"><figcaption><span class="en">Indigo</span><span class="ja">藍染め</span></figcaption></figure>
-      <figure><img src="img/sake.jpg" alt="Sake bottles and cups"><figcaption><span class="en">Sake</span><span class="ja">日本酒</span></figcaption></figure>
-      <figure><img src="img/tea.jpg" alt="A cup of green tea"><figcaption><span class="en">Tea</span><span class="ja">お茶</span></figcaption></figure>
+      <div class="mhead"><h2><span class="en">Any small place you shop in, rural or urban.</span><span class="ja kp">地方でも都市でも、<wbr>訪れた小さなお店なら。</span></h2><p class="lead"><span class="en">I call this experiential shopping. You shop again in places you remember.</span><span class="ja">これを「体験の買い物」と呼んでいます。覚えている場所で、また買う。</span></p><p class="src"><span class="en">Example photos. Most are from outside Hakodate.</span><span class="ja">写真はイメージ。多くは函館以外のものです。</span></p></div>
+      <figure><img src="img/room.jpg" alt="A tatami guest room facing a garden"><figcaption><span class="en">Guest rooms</span><span class="ja">客室</span></figcaption></figure>
+      <figure><img src="img/market.jpg" alt="The Hakodate morning market"><figcaption><span class="en">Markets</span><span class="ja">市場</span></figcaption></figure>
+      <figure><img src="img/street.jpg" alt="A covered shopping street in Tokyo with hanging lanterns"><figcaption><span class="en">Shopping streets</span><span class="ja">商店街</span></figcaption></figure>
+      <figure><img src="img/hands.jpg" alt="Hands shaping clay on a potter's wheel"><figcaption><span class="en">Makers' studios</span><span class="ja">工房</span></figcaption></figure>
+      <figure><img src="img/indigo.jpg" alt="Indigo-dyed cloth on display in a shop"><figcaption><span class="en">Craft shops</span><span class="ja">工芸品店</span></figcaption></figure>
+      <figure><img src="img/sake.jpg" alt="Sake bottles and cups"><figcaption><span class="en">Sake shops</span><span class="ja">酒屋</span></figcaption></figure>
     </div>
   </section>
-
   <!-- 6 -->
-  <section class="slide" aria-label="For stays and makers">
+  <section class="slide" aria-label="Who it is for">
     <div class="duo">
       <section>
-        <div class="pic"><img src="img/room.jpg" alt="A tatami room with open shoji doors facing a garden"><span class="tag"><span class="en">Example photo</span><span class="ja">イメージ</span></span></div>
+        <div class="pic"><img src="img/tea.jpg" alt="A cup of green tea at home"><span class="tag"><span class="en">Example photo</span><span class="ja">イメージ</span></span></div>
         <div class="words">
-          <p class="label"><span class="en">For stays</span><span class="ja">宿へ</span></p>
+          <p class="label"><span class="en">For shoppers</span><span class="ja">買う人へ</span></p>
           <ul class="ticks">
-            <li><span class="en">Rooms full of local stories</span><span class="ja">地元の物語がある客室</span></li>
-            <li><span class="en">A share of every sale, paid monthly</span><span class="ja">売れるたびに一部を宿へ（毎月お支払い）</span></li>
-            <li><span class="en">We restock by mail</span><span class="ja">補充は定期便で</span></li>
+            <li><span class="en">Every place you shopped in, in one app</span><span class="ja">訪れたお店が、ひとつのアプリに</span></li>
+            <li><span class="en">Walk the shelves again from home</span><span class="ja">家から、もう一度お店の棚を見る</span></li>
+            <li><span class="en">Buy on the shop's own page</span><span class="ja">お店自身のページで買う</span></li>
           </ul>
         </div>
       </section>
       <section>
         <div class="pic"><img src="img/weaver.jpg" alt="A weaver working at a wooden loom"><span class="tag"><span class="en">Example photo</span><span class="ja">イメージ</span></span></div>
         <div class="words">
-          <p class="label"><span class="en">For makers</span><span class="ja">作り手へ</span></p>
+          <p class="label"><span class="en">For local shops and stays</span><span class="ja">地域のお店と宿へ</span></p>
           <ul class="ticks">
-            <li><span class="en">A showroom in every guest room</span><span class="ja">客室がショールームに</span></li>
-            <li><span class="en">One sample per room. Ship after an order.</span><span class="ja">見本は各部屋に1点。注文後に発送。</span></li>
-            <li><span class="en">We set up photos, item pages and payment links</span><span class="ja">写真・商品ページ・決済リンクはこちらで用意</span></li>
+            <li><span class="en">A way for customers to come back after they leave</span><span class="ja">帰ったお客さんが、また戻れる道</span></li>
+            <li><span class="en">Sales happen on your own page, on your site or Rakuten</span><span class="ja">売上は、お店自身のページで（自社サイトや楽天）</span></li>
+            <li><span class="en">Planned: free to join. How a fee would work is still open.</span><span class="ja">参加は無料の予定。手数料のしくみは未定。</span></li>
           </ul>
         </div>
       </section>
     </div>
   </section>
-
   <!-- 7 -->
+  <section class="slide" aria-label="How feedback changed it">
+    <div class="changes">
+      <div class="chead">
+        <p class="label"><span class="en">How it changed</span><span class="ja">変わったこと</span></p>
+        <h2><span class="en">What I carried over, and what I changed.</span><span class="ja kp">引き継いだこと、<wbr>変えたこと。</span></h2>
+      </div>
+      <ol class="rows">
+          <li>
+            <span class="who"><span class="en">Build 02 · classmates (an earlier idea)</span><span class="ja">ビルド02・クラスメイト（前のアイデア）</span></span>
+            <span class="heard"><span class="en">Towns already run visitor maps and coupons, without much success.</span><span class="ja">町はもう観光マップやクーポンを出しているが、あまり効いていない。</span></span>
+            <span class="did"><span class="en">Stay Local is a visitor tool too. That is still my biggest risk.</span><span class="ja">Stay Localも訪問者向けの道具。それが今も一番のリスク。</span></span>
+          </li>
+          <li>
+            <span class="who"><span class="en">2 Dec rehearsal · my mentor</span><span class="ja">12月2日の練習・メンター</span></span>
+            <span class="heard"><span class="en">Pick one thing and do it well.</span><span class="ja">ひとつに絞って、それをしっかり。</span></span>
+            <span class="did"><span class="en">The pilot is one town, Hakodate. The idea is wider.</span><span class="ja">試験運用は函館だけ。アイデアはもっと広い。</span></span>
+          </li>
+          <li>
+            <span class="who"><span class="en">My own test · 8 Dec</span><span class="ja">自分で試して・12月8日</span></span>
+            <span class="heard"><span class="en">VR was hard to use, and I could not get back to the whole room.</span><span class="ja">VRが使いにくく、部屋全体に戻れなかった。</span></span>
+            <span class="did"><span class="en">Simpler VR controls, and a Zoom out button.</span><span class="ja">VRの操作を簡単に。「ズームアウト」ボタンを追加。</span></span>
+          </li>
+          <li>
+            <span class="who"><span class="en">My own review · 8 Dec</span><span class="ja">自分で見直して・12月8日</span></span>
+            <span class="heard"><span class="en">The makers were made up, and a guest room is only one kind of place.</span><span class="ja">作り手は架空で、客室は場所の一種類にすぎない。</span></span>
+            <span class="did"><span class="en">15 real products with buy links. Any small place can be saved.</span><span class="ja">実在の商品15点に購入リンク。どんな小さな場所も保存できる。</span></span>
+          </li>
+        </ol>
+        <p class="foot"><span class="en">No shopper, shop or stay has tried Stay Local yet.</span><span class="ja">買う人も、お店も、宿も、まだだれもStay Localを試していません。</span></p>
+    </div>
+  </section>
+  <!-- 8 -->
   <section class="slide bleed" aria-label="Pilot">
     <img src="img/brick.jpg" alt="Red brick warehouses on the Hakodate waterfront with Mount Hakodate behind">
     <div class="copy">
-      <p class="label"><span class="en">A proposal for T9 HAKODATE</span><span class="ja">T9 HAKODATE様へのご提案</span></p>
+      <p class="label"><span class="en">Pilot proposal · no partner yet</span><span class="ja">試験運用のご提案・協力先はまだなし</span></p>
       <h2><span class="en">Start in Hakodate.</span><span class="ja">函館から始めたい。</span></h2>
       <div class="facts">
-        <div>5<span class="en">rooms</span><span class="ja">客室</span></div>
-        <div>15<span class="en">local makers (goal)</span><span class="ja">地域の作り手（目標）</span></div>
+        <div>1<span class="en">stay</span><span class="ja">宿</span></div>
+        <div>10<span class="en">local shops (goal)</span><span class="ja">地域のお店（目標）</span></div>
         <div>90<span class="en">days</span><span class="ja">日間</span></div>
-        <div>¥0<span class="en">to join. We earn on sales.</span><span class="ja">参加費。収益は販売時のみ</span></div>
+        <div>¥0<span class="en">to join</span><span class="ja">参加費</span></div>
       </div>
+      <p class="measure"><span class="en">We count how many people open a saved place again and tap Buy. Shops tell us about orders. We stop if fewer than 2 of 10 shops join.</span><span class="ja">数えるのは、保存した場所をもう一度開いて「購入」を押した人の数。注文はお店に聞く。10店のうち参加が2店未満なら中止。</span></p>
     </div>
   </section>
-
-  <!-- 8 -->
+  <!-- 9 -->
   <section class="slide bleed close" aria-label="Contact">
     <img src="img/motomachi.jpg" alt="Motomachi Catholic Church and red roofs on a Hakodate hillside">
     <div class="copy">
-      <h2><span class="en">Let’s build the first room together.</span><span class="ja kp">最初の一部屋を、<wbr>一緒に。</span></h2>
-      <a class="cta" href="prototype/"><span class="en">Open the 3D room</span><span class="ja">3Dの部屋を見る</span> →</a>
+      <h2><span class="en">Save the first shop with me.</span><span class="ja kp">最初のお店を、<wbr>一緒に保存しよう。</span></h2>
+      <a class="cta" href="prototype/"><span class="en">Open the prototype</span><span class="ja">プロトタイプを見る</span> →</a>
     </div>
     <p class="credits">
       <span class="en">Photos from Wikimedia Commons:</span><span class="ja">写真：Wikimedia Commons</span>
       <a href="https://commons.wikimedia.org/wiki/File:Aerial_view_of_Hakodate_at_night.jpg">Fumikas Sagisavas (CC0)</a> ·
-      <a href="https://commons.wikimedia.org/wiki/File:Japanese_wheel_pottery_workshop_02.jpg">Lodz Design (CC BY 2.0)</a> ·
+      <a href="https://commons.wikimedia.org/wiki/File:Hakodate_Asaichi_Hokkaido_Japan05bs5.jpg">663highland (CC BY 2.5)</a> ·
+      <a href="https://commons.wikimedia.org/wiki/File:Sh%C5%8Dtengai_of_Nakano_Interior.jpg">Charlie fong (CC BY-SA 4.0)</a> ·
       <a href="https://commons.wikimedia.org/wiki/File:Japanese_wheel_pottery_workshop.jpg">Lodz Design (CC BY 2.0)</a> ·
+      <a href="https://commons.wikimedia.org/wiki/File:Japanese_wheel_pottery_workshop_02.jpg">Lodz Design (CC BY 2.0)</a> ·
+      <a href="https://commons.wikimedia.org/wiki/File:Wagashi_closeup_14.jpg">Douglas Perkins (CC0)</a> ·
       <a href="https://commons.wikimedia.org/wiki/File:Shizuoka_bancha_-_second_infusion.jpg">Difference engine (CC BY-SA 4.0)</a> ·
       <a href="https://commons.wikimedia.org/wiki/File:Japanese_sake_bottles_and_glasses.jpg">Culture Japon (CC BY-SA 4.0)</a> ·
-      <a href="https://commons.wikimedia.org/wiki/File:Wagashi_closeup_14.jpg">Douglas Perkins (CC0)</a> ·
       <a href="https://commons.wikimedia.org/wiki/File:Iyo-Kasuri-Museum_3(Matsuyama_City).JPG">Jyo81 (CC BY 3.0)</a> ·
       <a href="https://commons.wikimedia.org/wiki/File:Iyo-Kasuri_1_(Matsuyama_City).JPG">Jyo81 (CC BY 3.0)</a> ·
       <a href="https://commons.wikimedia.org/wiki/File:Rakusui-en_the_Ayame_no_Ma_and_the_roji_Hakata-ku_Fukuoka_20241121.jpg">Hirho (CC BY-SA 4.0)</a> ·
@@ -282,9 +328,7 @@
       <a href="https://commons.wikimedia.org/wiki/File:Motomachi_Catholic_Church_in_Hakodate_Hokkaido_Japan01n.jpg">663highland (CC BY 2.5)</a>
     </p>
   </section>
-
 </div>
-
 <div class="hud">
   <span class="brand">Stay Local</span>
   <span class="keys"><span class="en">← → to move · L for 日本語</span><span class="ja">← → で移動 · L で English</span></span>
@@ -292,7 +336,7 @@
   <button id="langbtn"><span class="en">日本語</span><span class="ja">English</span></button>
   <button id="prev" aria-label="Previous slide">←</button>
   <button id="next" aria-label="Next slide">→</button>
-  <span class="count" id="count">1 / 8</span>
+  <span class="count" id="count">1 / 9</span>
 </div>
 
 <script>
