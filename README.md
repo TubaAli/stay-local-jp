@@ -6,16 +6,19 @@ Idea stage. Nothing sold, no partner signed, and no shop or shopper has tried it
 
 ## Links
 
+- Final project report (start here, EN/JA): https://tubaali.github.io/stay-local-jp/report/
 - Slides: https://tubaali.github.io/stay-local-jp/
 - 3D prototype: https://tubaali.github.io/stay-local-jp/prototype/
 - Project history (one page, Fall 2026): https://tubaali.github.io/stay-local-jp/history/
 
 ## Build log
 
-- 20 Aug 2026: first sketch, as a pitch deck.
+- 20 Aug 2026: first sketch, as a pitch deck, inspired by T9 HAKODATE.
+- Before 7 Dec: interviews with four people who run local businesses (izakayas, stays, food shops) about Order the Shop, my weekly-build idea. They could do its flyer research themselves. A direct link to their visitors looked more useful, so Stay Local became my final project.
 - 7 to 8 Dec: slides and a 3D guest room in Hakodate with made-up makers, as a proposal for a pilot at a small stay.
 - 8 Dec: VR controls rebuilt after they were hard to use (tested only in a Quest 3 emulator). Added a Zoom out button. Every item is now a real product with a link to the shop that sells it.
 - 8 Dec, small pivot: from one guest room to any small place you shop in (guest rooms, shops, markets, studios, in towns and cities). Added a second demo place, a craft and food shop, and a "My places" gallery. The name Stay Local stays for now.
+- Final presentation: mixed to positive. Some said visitors forget a place once they are home. Not solved yet; it is the biggest risk.
 
 ## Slides
 

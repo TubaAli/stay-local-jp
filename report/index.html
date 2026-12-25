@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stay Local Report</title>
+<meta name="description" content="Tuba Ali's final project report for Fall 2026: what Stay Local is, how feedback changed it, and what comes next.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  :root{
+    --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781; --hairline:#e1e0d9;
+    --blue:#2a78d6; --green:#1baf7a; --amber:#eda100; --deep-green:#008300; --orange:#e8603c; --red:#d43a2f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c9c8c2; --muted:#94928b; --hairline:#2d2c29;
+    }
+  }
+  :root[data-theme="dark"]{
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c9c8c2; --muted:#94928b; --hairline:#2d2c29;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--page); color:var(--ink-2);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  body:not(.lang-ja) .ja{display:none!important} body.lang-ja .en{display:none!important}
+  main{max-width:820px;margin:0 auto;padding:40px 16px 72px}
+  a{color:var(--ink);text-decoration-color:var(--orange);text-underline-offset:3px;text-decoration-thickness:1.5px}
+  a:hover{color:var(--orange)}
+  strong{color:var(--ink);font-weight:700}
+  h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;font-weight:800;color:var(--ink);line-height:1.25}
+  h1{font-size:clamp(2.4rem,7vw,3.4rem)}
+  h2{font-size:1.45rem;margin:48px 0 12px;padding-top:20px;border-top:1px solid var(--hairline);display:flex;gap:12px;align-items:baseline}
+  h2 .n{font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-size:.8rem;font-weight:700;color:var(--orange);letter-spacing:.08em}
+  h3{font-size:1.05rem;margin:22px 0 6px}
+  p+p{margin-top:10px}
+  ul,ol{padding-left:1.25em} li+li{margin-top:4px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .label{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}
+  body.lang-ja .label{letter-spacing:.08em}
+  .lang{font:inherit;font-size:.85rem;padding:6px 14px;border:1px solid var(--hairline);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+  .lang:hover{border-color:var(--ink)}
+  h1{margin-top:14px}
+  .meta{font-size:.9rem;color:var(--muted);margin-top:6px}
+  .meta span{white-space:nowrap}
+  .lead{font-size:1.2rem;color:var(--ink);margin-top:18px;border-left:3px solid var(--orange);padding-left:14px}
+
+  .hub{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:28px}
+  .hub a{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:16px 18px;transition:border-color .15s,transform .15s}
+  .hub a:hover{border-color:var(--ink);transform:translateY(-1px);color:var(--ink)}
+  .hub b{display:block;font-size:1.05rem;color:var(--ink)}
+  .hub b::after{content:" \2192";color:var(--orange)}
+  .hub a > span{display:block;font-size:.88rem;color:var(--ink-2);line-height:1.5;margin-top:2px}
+  .hub a.main{border-color:var(--orange)}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+  .box{background:var(--surface);border:1px solid var(--hairline);border-radius:12px;padding:14px 16px}
+  .box h3{margin-top:0}
+  .real{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:6px}
+  .real dt{font-weight:700;color:var(--ink)}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;padding:1px 8px;border-radius:999px;border:1px solid}
+  .tag.g{color:var(--deep-green);border-color:var(--green)}
+  .tag.o{color:var(--orange);border-color:var(--orange)}
+  .tag.m{color:var(--muted);border-color:var(--hairline)}
+
+  .fb{list-style:none;padding:0;margin-top:10px;border-top:1px solid var(--hairline)}
+  .fb li{display:grid;grid-template-columns:9.5rem 1fr 1fr;gap:6px 20px;padding:14px 0;border-bottom:1px solid var(--hairline);margin:0}
+  .fb .w{font-size:.85rem;color:var(--muted);line-height:1.5}
+  .fb .w b{display:block;color:var(--ink);font-size:.9rem}
+  .fb .said{color:var(--ink-2)}
+  .fb .did{color:var(--ink);font-weight:500;padding-left:18px;position:relative}
+  .fb .did::before{content:"";position:absolute;left:0;top:.8em;width:10px;height:2px;background:var(--orange)}
+  .fb .head{padding:8px 0}
+  .fb .head span{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  body.lang-ja .fb .head span{letter-spacing:.04em}
+
+  .turn{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin-top:14px}
+  .turn .d{font-weight:700;color:var(--orange);font-size:.9rem;padding-top:2px;white-space:nowrap}
+  .idea{margin-top:14px;padding:14px 16px;border-left:3px solid var(--blue);background:var(--surface);border-radius:0 12px 12px 0}
+  .idea b{display:block;color:var(--ink)}
+  .idea .use{margin-top:4px}
+  .plan{list-style:none;padding:0}
+  .plan li{padding-left:20px;position:relative}
+  .plan li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+  .note{font-size:.88rem;color:var(--muted);margin-top:10px}
+  footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--hairline);font-size:.88rem;display:flex;flex-wrap:wrap;gap:6px 22px}
+  footer span{color:var(--muted)}
+
+  @media (max-width:640px){
+    main{padding-top:24px}
+    .hub,.cols{grid-template-columns:1fr}
+    .fb li{grid-template-columns:1fr;gap:4px}
+    .fb .head{display:none!important}
+    .turn{grid-template-columns:1fr}
+  }
+  @media print{
+    :root{--page:#fff;--surface:#fff;--ink:#000;--ink-2:#222;--muted:#666;--hairline:#ccc}
+    body{font-size:10pt;line-height:1.5}
+    .lang{display:none}
+    main{max-width:none;padding:0}
+    .hub a{padding:8px 12px}
+    h2{margin-top:22px;break-after:avoid}
+    .fb li,.idea,.box{break-inside:avoid}
+    a{text-decoration:none}
+  }
+</style>
+<body>
+<main>
+  <div class="top">
+    <p class="label"><span class="en">Final project report</span><span class="ja">最終プロジェクト報告</span></p>
+    <button class="lang" id="lang" type="button"><span class="en">日本語</span><span class="ja">English</span></button>
+  </div>
+  <h1>Stay Local</h1>
+  <p class="meta"><span>Tuba Ali</span> · <span>Henkaku Center, Chiba Institute of Technology</span> · <span>Fall 2026</span></p>
+  <p class="lead"><span class="en">Save the small local places you shop in, in 3D. Later, walk through them again and buy from the shop.</span><span class="ja">訪れた地域の小さなお店を、3Dで保存する。あとでもう一度その中を歩いて、そのお店から買う。</span></p>
+
+  <nav class="hub" aria-label="Project links">
+    <a class="main" href="../"><b><span class="en">Slides</span><span class="ja">スライド</span></b><span class="en">The idea in nine slides.</span><span class="ja">アイデアを9枚で。</span></a>
+    <a class="main" href="../prototype/"><b><span class="en">Prototype</span><span class="ja">プロトタイプ</span></b><span class="en">Walk through two demo places and see real products with buy links.</span><span class="ja">2つのデモ空間を歩き、購入リンク付きの実在の商品を見る（英語のみ）。</span></a>
+    <a href="../history/"><b><span class="en">One-page history</span><span class="ja">1ページの経緯</span></b><span class="en">How the project changed this semester.</span><span class="ja">この学期にプロジェクトがどう変わったか。</span></a>
+    <a href="https://tuba.chibatech.dev/"><b><span class="en">Build log</span><span class="ja">ビルドログ</span></b><span class="en">All my weekly builds, Build 01 to 09.</span><span class="ja">毎週のビルド、01から09まで。</span></a>
+  </nav>
+
+  <!-- ============================== ENGLISH ============================== -->
+  <article class="en">
+    <h2><span class="n">01</span>The artifact</h2>
+    <p>Stay Local is a proposal with a working prototype. The artifact is the slides and the 3D prototype linked above.</p>
+    <div class="cols" style="margin-top:14px">
+      <div class="box">
+        <h3>Who it is for</h3>
+        <ul>
+          <li>People who visit small local shops, in towns and in cities, and want to buy from them again after they leave.</li>
+          <li>Small local shops and stays that want those visitors to come back.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>What it proposes</h3>
+        <ul>
+          <li>A shop is scanned in 3D once and tags what it sells. Visitors save the shop with a QR code in the shop.</li>
+          <li>Later, in an app, you walk through the places you saved, tap an item, and buy it on the shop's own page.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>How to try the prototype</h3>
+    <ol>
+      <li>Open the prototype. You start in Room 203, a guest room.</li>
+      <li>Tap a blue dot to see a real product, its maker and a Buy link. Press Zoom out to see the whole room again.</li>
+      <li>Open My places and go into Corner shop.</li>
+    </ol>
+    <h3>What is real and what is not</h3>
+    <dl class="real">
+      <dt><span class="tag g">Real</span></dt><dd>The 15 products, their makers, prices and buy links, checked on 8 Dec 2026. In the demo, Buy opens the page of the shop that really sells the item. In real use, it would be the shop you visited.</dd>
+      <dt><span class="tag o">Made up</span></dt><dd>Both places. They are built by hand, not scanned. The 3D models of the products are simple stand-ins.</dd>
+      <dt><span class="tag m">Not yet</span></dt><dd>No shop has been scanned, and there is no app or QR saving yet. Nothing is kept after you close the page. Nobody has used it to shop. VR was tested only in an emulator.</dd>
+    </dl>
+
+    <h2><span class="n">02</span>Where I started</h2>
+    <p><strong>Why I care.</strong> Local communities are shrinking. For a long time, people have moved to the cities. Now I see how much these places matter for our health, our well-being and the cost of living. They also hold culture, traditions, and family and community values that get lost in cities. I don't want them to be forgotten. I want them to thrive.</p>
+    <p><strong>My first choice.</strong> On 6 Oct I mapped three problems: local businesses competing alone, having no voice in how AI is governed, and aging alone. On 9 Oct I chose local businesses. I was already working with a friend on local businesses and how they could get funding. AI governance was new to me this year, and I did not know how to test it. Aging alone is linked to how well local places do.</p>
+    <p><strong>What I had heard before.</strong> About two years ago, with a friend who was helping local businesses, I interviewed business owners in a local area of Japan (Yokote, in Akita, is one example). I also worked with five small firms in an AI Sprint. What I took from it, and wrote in my proposal: the problem is rarely one tool. It is being alone.</p>
+    <p><strong>My builds.</strong> I posted one build a week on my <a href="https://tuba.chibatech.dev/">build log</a>. The first (14 Oct) was two app mocks: an AI assistant for visitors, and SpotOn, where small businesses find each other and work together. In November my builds moved to Order the Shop: before signing a lease, someone opening a shop sends a paper flyer to the homes nearby and asks what they would buy.</p>
+
+    <h2><span class="n">03</span>What changed the project</h2>
+    <ol class="fb">
+      <li class="head" aria-hidden="true"><span>Who and when</span><span>What they said or I found</span><span>What I changed</span></li>
+      <li><span class="w"><b>Classmates</b>14 Oct, on Build 01</span><span class="said">My two app names were unclear. Towns already run visitor maps and coupons without much success. They liked seeing which businesses were interested in their own.</span><span class="did">Build 02 became SpotOn only, for business owners, with no visitor app. Stay Local is for visitors again, so this doubt still applies.</span></li>
+      <li><span class="w"><b>A classmate, and Sam (an instructor)</b>2 Dec, rehearsal of Build 08</span><span class="said">A classmate asked: would people really pay ahead? Sam said: pick one thing and do it well.</span><span class="did">Build 09 made paying ahead optional and went deeper on the flyer and the loan plan.</span></li>
+      <li><span class="w"><b>Four people who run local businesses</b>Before 7 Dec: izakayas, stays and food shops</span><span class="said">I interviewed them about Order the Shop instead of running its flyer test. They said they could do the flyer research themselves.</span><span class="did">Talking with them, I saw that a direct link to their visitors would help them more right now. So I chose Stay Local for the final.</span></li>
+      <li><span class="w"><b>One of the four owners</b>Heard the idea, did not see the prototype</span><span class="said">They liked the direct link to visitors.</span><span class="did">No change. It is the only reaction from a business so far.</span></li>
+      <li><span class="w"><b>My own test</b>8 Dec, the prototype</span><span class="said">The VR was hard to use. After I zoomed in on an item, I could not get back to the whole room. All the makers were made up.</span><span class="did">Simpler VR controls, a Zoom out button, and 15 real products with buy links.</span></li>
+      <li><span class="w"><b>Class and friends</b>Final presentation</span><span class="said">Mixed to positive. Some said visitors forget a place once they are home, and won't open it again.</span><span class="did">Not solved. My answer: over time it could become a map of the places you have been, to look back on, or to buy things for your next home. This is not built. I treat it as the biggest risk.</span></li>
+    </ol>
+
+    <h2><span class="n">04</span>Turning points</h2>
+    <div class="turn">
+      <span class="d">Before 7 Dec</span>
+      <div><strong>From Order the Shop to Stay Local.</strong> The four owners already run businesses, and they could do the flyer research themselves. Talking with them, I saw that a direct link to the people who visit them mattered more. Stay Local is meant to give them that. I first sketched it on 20 Aug, inspired by T9 HAKODATE, a stay in Hakodate. Order the Shop is for people about to open a shop, and I have not tested it with them, so it is paused. I would still like to run its flyer test with someone opening a shop who wants the help.</div>
+      <span class="d">8 Dec</span>
+      <div><strong>A small pivot.</strong> This was my own idea. The first version was one guest room. Now it is any small local place you shop in: stays, shops, markets and studios, in towns and in cities. I call this experiential shopping, and I kept the name Stay Local for now. Sam's advice was to pick one thing, and this made the idea wider. So the pilot stays small: one stay in one town.</div>
+    </div>
+
+    <h2><span class="n">05</span>How I worked with AI</h2>
+    <p>I used Claude (Claude Code) for building and writing. I set the direction and chose what to keep and what to cut. Claude wrote the code, found the real product links, drafted the slide text and the Japanese, and tested the VR in an emulator. I keep plain-writing rules, and three Claude models critique key texts, like this report.</p>
+    <p>The downside: AI made building so fast that I built the whole 3D room before testing it with any shop.</p>
+
+    <h2><span class="n">06</span>What I learned, and ideas from class</h2>
+    <div class="idea">
+      <b>Each build names one question, its biggest risk, a test and a kill signal.</b>
+      <p class="use">My weekly builds name these four. For Stay Local the question is: will people open a saved place again after they get home, and buy? The biggest risk is that they forget it, which people also said at my final presentation. The test is the pilot below. I have not set a kill signal yet. The format also shows my gap: this time I built before I tested.</p>
+    </div>
+    <div class="idea">
+      <b>Dead ends belong in the story.</b>
+      <p class="use">My build log keeps SpotOn, which I dropped, and Order the Shop, which is paused. This report says plainly that its flyer test was never run.</p>
+    </div>
+    <div class="idea">
+      <b>Vaughn Tan on not-knowing.</b>
+      <p class="use">True uncertainty is not the same as risk. After reading his essays in late October, I wrote that SpotOn faces mostly true uncertainty, not risk, so its estimates should be labeled as guesses. Build 03 got "Your call" labels and estimate ranges. Build 09 has a board with three columns: facts with a source, assumptions to test, and what real people said. The third column is still empty. Stay Local makes no sales forecast.</p>
+    </div>
+    <h3>What changed in my thinking</h3>
+    <p>Talk to the people it is for before building. Four business owners changed my idea more than any build did.</p>
+
+    <h2><span class="n">07</span>Next 90 days</h2>
+    <ul class="plan">
+      <li><strong>Weeks 1 to 4:</strong> ask one of the four business owners to try a first scan of their shop. Make saved places stay after the page closes. Ask T9 HAKODATE and up to 10 shops near it to join a pilot. Each shop scans itself once, with my help, and tags what it sells.</li>
+      <li><strong>Weeks 5 to 13:</strong> a QR code in each shop lets visitors save it. Count how many visitors open a saved place again after they get home, and how many tap Buy. Ask the shops about orders. This is a first check on the biggest risk.</li>
+      <li><strong>Alongside:</strong> run the Order the Shop flyer test with someone opening a shop who wants the help.</li>
+    </ul>
+    <p class="note">Nothing is sold, and I have not contacted T9 HAKODATE yet. The pilot is a proposal.</p>
+  </article>
+
+  <!-- ============================== JAPANESE ============================== -->
+  <article class="ja" lang="ja">
+    <h2><span class="n">01</span>成果物</h2>
+    <p>Stay Localは、動くプロトタイプのある提案です。成果物は、上のリンクのスライドと3Dプロトタイプです（プロトタイプは英語のみ）。</p>
+    <div class="cols" style="margin-top:14px">
+      <div class="box">
+        <h3>だれのため</h3>
+        <ul>
+          <li>地方や都市の小さなお店を訪れ、帰ったあともそこから買いたい人。</li>
+          <li>そうした人に、また戻ってきてほしい地域の小さなお店や宿。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>提案の内容</h3>
+        <ul>
+          <li>お店は一度だけ3Dスキャンし、売っている商品にタグをつけます。訪れた人は、お店に置いたQRコードでお店を保存します。</li>
+          <li>あとでアプリの中で、保存した場所を歩き、商品をタップして、お店のサイト（自社サイトや楽天）で買います。</li>
+        </ul>
+      </div>
+    </div>
+    <h3>プロトタイプの試し方</h3>
+    <ol>
+      <li>プロトタイプを開くと、客室「Room 203」から始まります。</li>
+      <li>青い点をタップすると、実在の商品と作り手、購入リンクが出ます。「Zoom out」で部屋全体に戻ります。</li>
+      <li>「My places」を開き、「Corner shop」に入ります。</li>
+    </ol>
+    <h3>本物のこと、そうでないこと</h3>
+    <dl class="real">
+      <dt><span class="tag g">本物</span></dt><dd>15の商品、その作り手、値段、購入リンク（2026年12月8日に確認）。デモでは「購入」を押すと、その商品を実際に売っているお店のページが開きます。実際に使うときは、訪れたお店のページになります。</dd>
+      <dt><span class="tag o">架空</span></dt><dd>2つの場所。スキャンではなく手作りです。商品の3Dモデルは簡易的な仮のモデルです。</dd>
+      <dt><span class="tag m">まだ</span></dt><dd>スキャンしたお店はなく、アプリもQRでの保存もまだありません。ページを閉じると何も残りません。これで買い物をした人もいません。VRはエミュレーターでしか試していません。</dd>
+    </dl>
+
+    <h2><span class="n">02</span>出発点</h2>
+    <p><strong>なぜ大切に思うのか。</strong>地域のコミュニティは小さくなっています。長いあいだ、人は都市へ移ってきました。いま私は、こうした場所が私たちの健康や暮らしやすさ、生活費にとってどれほど大切かを感じています。そこには文化や伝統、家族や地域の価値観があり、それは都市では失われがちです。忘れられてほしくありません。元気になってほしいのです。</p>
+    <p><strong>最初の選択。</strong>10月6日に、3つの課題を整理しました。孤立して競う地域のお店、AIのルールづくりに声が届かないこと、ひとりで年をとること。10月9日、地域のお店を選びました。すでに友人と、地域のお店とその資金集めについて取り組んでいたからです。AIのルールづくりは今年初めて知ったテーマで、どう試せばいいかわかりませんでした。ひとりで年をとる問題も、地域が元気かどうかとつながっています。</p>
+    <p><strong>以前に聞いたこと。</strong>2年ほど前、地域のお店を支えていた友人と一緒に、日本のある地域（たとえば秋田県横手市）でお店の人に話を聞きました。AIスプリントでは、小さな会社5社とも一緒に取り組みました。そこから得て、提案書にも書いたこと：問題が道具ひとつであることは少なく、ひとりで抱えていることにある。</p>
+    <p><strong>毎週のビルド。</strong><a href="https://tuba.chibatech.dev/">ビルドログ</a>に、毎週ひとつビルドを載せました。最初（10月14日）は2つのアプリの試作：訪問者向けのAIアシスタントと、小さなお店どうしが出会って協力するSpotOn。11月からは「Order the Shop」に移りました。お店を開く人が、契約の前に近所の家へ紙のチラシを配り、何を買いたいかを聞く仕組みです。</p>
+
+    <h2><span class="n">03</span>プロジェクトを変えたもの</h2>
+    <ol class="fb">
+      <li class="head" aria-hidden="true"><span>だれ・いつ</span><span>言われたこと、気づいたこと</span><span>変えたこと</span></li>
+      <li><span class="w"><b>クラスメイト</b>10月14日・ビルド01に対して</span><span class="said">2つのアプリ名がわかりにくい。町はもう観光マップやクーポンを出しているが、あまり効いていない。よかったのは、どのお店が自分のお店に関心を持っているかが見えること。</span><span class="did">ビルド02はSpotOnだけにし、お店の人向けにした。訪問者向けアプリはなし。Stay Localはまた訪問者向けなので、この疑問は今もあてはまる。</span></li>
+      <li><span class="w"><b>クラスメイトとSam（講師）</b>12月2日・ビルド08の発表練習</span><span class="said">クラスメイト：人は本当に先に払ってくれる？　Sam：ひとつに絞って、しっかりやる。</span><span class="did">ビルド09では先払いを任意にし、チラシと融資計画を深めた。</span></li>
+      <li><span class="w"><b>地域でお店を営む4人</b>12月7日より前・居酒屋、宿、食べ物のお店</span><span class="said">チラシのテストの代わりに、Order the Shopについて話を聞いた。チラシの調査は自分でできる、とのこと。</span><span class="did">話すうちに、今は訪れる人と直接つながるほうが助けになると気づいた。それで最終プロジェクトをStay Localにした。</span></li>
+      <li><span class="w"><b>4人のうちの1人</b>説明を聞いただけで、プロトタイプは見ていない</span><span class="said">訪れる人と直接つながれる点がいい。</span><span class="did">変更なし。お店からの反応は、今のところこれだけ。</span></li>
+      <li><span class="w"><b>自分で試して</b>12月8日・プロトタイプ</span><span class="said">VRが使いにくい。商品を拡大すると部屋全体に戻れない。作り手がすべて架空。</span><span class="did">VRの操作を簡単にし、「Zoom out」ボタンを追加し、購入リンク付きの実在の商品15点にした。</span></li>
+      <li><span class="w"><b>クラスと友人</b>最終発表</span><span class="said">賛否はあったが、おおむね好意的。家に帰ると場所を忘れて、もう開かないのでは、という声もあった。</span><span class="did">まだ解決していない。私の答え：いずれアプリが訪れた場所の地図になり、あとで振り返ったり、次の家のための物を買ったりできるかもしれない。これはまだ作っていない。一番のリスクと考えている。</span></li>
+    </ol>
+
+    <h2><span class="n">04</span>転機</h2>
+    <div class="turn">
+      <span class="d">12月7日より前</span>
+      <div><strong>Order the ShopからStay Localへ。</strong>4人はすでにお店を営んでいて、チラシの調査は自分でできると言いました。話すうちに、訪れる人と直接つながることのほうが大事だと気づきました。Stay Localはそのための道具です。最初のスケッチは8月20日で、函館の宿T9 HAKODATEがきっかけです。Order the Shopはこれからお店を開く人のためのもので、まだその人たちと試していないので、いったん休んでいます。手伝ってほしい開業予定の人がいれば、チラシのテストをやってみたいです。</div>
+      <span class="d">12月8日</span>
+      <div><strong>小さな方向転換。</strong>自分のアイデアです。最初の版は客室ひとつでした。今は、宿、お店、市場、工房など、地方でも都市でも、買い物をした小さな場所ならどこでも対象です。これを「体験型ショッピング」と呼び、名前は今のところStay Localのままです。Samの助言は「ひとつに絞る」でしたが、この転換でアイデアは広がりました。そのため試験運用は小さく、ひとつの町の宿ひとつから始めます。</div>
+    </div>
+
+    <h2><span class="n">05</span>AIとの作業</h2>
+    <p>作ることと書くことにClaude（Claude Code）を使いました。方向を決め、何を残して何を削るかを選んだのは私です。Claudeはコードを書き、実在の商品リンクを探し、スライドの文と日本語の下書きを作り、VRをエミュレーターで試しました。わかりやすく書くルールを決め、この報告のような大事な文章は、3つのClaudeモデルに批判的に確認させています。</p>
+    <p>弱点：AIで作るのが速すぎて、どのお店とも試す前に3Dの部屋を全部作ってしまいました。</p>
+
+    <h2><span class="n">06</span>学んだこと、授業の考え方</h2>
+    <div class="idea">
+      <b>ビルドごとに、問い、一番のリスク、試し方、撤退ラインを決める。</b>
+      <p class="use">毎週のビルドで、この4つを決めてきました。Stay Localの問いは、家に帰ったあとも保存した場所をもう一度開いて買うか。一番のリスクは忘れられることで、最終発表でもそう言われました。試し方は下の試験運用です。撤退ラインはまだ決めていません。この形で見ると、自分の弱点もわかります。今回は、試す前に作ってしまいました。</p>
+    </div>
+    <div class="idea">
+      <b>行き止まりも、物語の一部。</b>
+      <p class="use">ビルドログには、やめたSpotOnも、休んでいるOrder the Shopも残しています。そのチラシのテストをしていないことも、この報告ではっきり書いています。</p>
+    </div>
+    <div class="idea">
+      <b>Vaughn Tanの「not-knowing」。</b>
+      <p class="use">本当の不確かさは、リスクと同じではありません。10月下旬に彼のエッセイを読んだあと、SpotOnが向き合っているのは主に本当の不確かさで、リスクではないので、見積もりは推測と書くべきだと記しました。ビルド03では「あなたの判断」という表示と見積もりの幅を加えました。ビルド09には3列のボードがあります。出典のある事実、確かめる仮定、実際の人の声。3列目はまだ空です。Stay Localでは売上の予測はしていません。</p>
+    </div>
+    <h3>考え方で変わったこと</h3>
+    <p>作る前に、使う人と話すこと。どのビルドよりも、お店を営む4人の話が私のアイデアを変えました。</p>
+
+    <h2><span class="n">07</span>次の90日</h2>
+    <ul class="plan">
+      <li><strong>1〜4週目：</strong>話を聞いた4人のうち1人に、お店の最初の3Dスキャンを試してもらう。ページを閉じても保存した場所が残るようにする。T9 HAKODATEと近くのお店（最大10店）に試験運用への参加をお願いする。各お店は私の手伝いで一度だけ3Dスキャンし、売っている商品にタグをつける。</li>
+      <li><strong>5〜13週目：</strong>各お店のQRコードで、訪れた人が保存できるようにする。家に帰ったあと保存した場所をもう一度開いた人と、「購入」を押した人を数える。注文はお店に聞く。一番のリスクを最初に確かめる機会になる。</li>
+      <li><strong>並行して：</strong>手伝ってほしい開業予定の人がいれば、Order the Shopのチラシテストをする。</li>
+    </ul>
+    <p class="note">まだ何も売れておらず、T9 HAKODATEにも連絡していません。試験運用は提案です。</p>
+  </article>
+
+  <footer>
+    <span class="en">Links</span><span class="ja">リンク</span>
+    <a href="../"><span class="en">Slides</span><span class="ja">スライド</span></a>
+    <a href="../prototype/"><span class="en">Prototype</span><span class="ja">プロトタイプ</span></a>
+    <a href="../history/"><span class="en">One-page history</span><span class="ja">1ページの経緯</span></a>
+    <a href="https://tuba.chibatech.dev/"><span class="en">Build log</span><span class="ja">ビルドログ</span></a>
+  </footer>
+</main>
+<script>
+  const btn = document.getElementById('lang');
+  function setLang(ja){
+    document.body.classList.toggle('lang-ja', ja);
+    document.documentElement.lang = ja ? 'ja' : 'en';
+    try { localStorage.setItem('sl-report-lang', ja ? 'ja' : 'en'); } catch (e) {}
+  }
+  let start = new URLSearchParams(location.search).has('ja');
+  if (!start){ try { start = localStorage.getItem('sl-report-lang') === 'ja'; } catch (e) {} }
+  setLang(start);
+  btn.addEventListener('click', () => setLang(!document.body.classList.contains('lang-ja')));
+</script>
